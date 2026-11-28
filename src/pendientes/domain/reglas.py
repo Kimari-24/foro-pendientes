@@ -1,0 +1,223 @@
+"""Reglas de pendientes. Funciones puras: reciben el estado y devuelven qué cambiar.
+
+- Un tema empieza a seguirse cuando publica uno de mis personajes.
+- En un tema seguido, un mensaje ajeno abre un pendiente (si no hay uno abierto).
+- Un mensaje mío cierra el pendiente abierto: a tiempo o tarde según su vencimiento.
+- El plazo cuenta desde la fecha del mensaje ajeno, no desde la detección.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Iterable, Mapping
+from dataclasses import dataclass, field
+from datetime import UTC, datetime, timedelta
+
+from pendientes.domain.modelos import (
+    Cierre,
+    EstadoPendiente,
+    Mensaje,
+    NuevoMensaje,
+    NuevoPendiente,
+    NuevoTema,
+    PendienteActivo,
+    Personaje,
+    Plan,
+    PlazoTema,
+    TemaSeguido,
+    TipoActividad,
+)
+
+BOGOTA = timedelta(hours=-5)  # Colombia no tiene horario de verano
+
+
+def personaje_de(mensaje: Mensaje, personajes: Iterable[Personaje]) -> Personaje | None:
+    """El personaje mío que escribió el mensaje, o None si es ajeno.
+
+    En SMF se compara el número de perfil `u=`; si el personaje no lo tiene, el nombre.
+    """
+    autor = mensaje.autor.casefold().strip()
+    for p in personajes:
+        if p.perfil_id and mensaje.autor_perfil_id:
+            if p.perfil_id == mensaje.autor_perfil_id:
+                return p
+        elif p.nombre.casefold().strip() == autor:
+            return p
+    return None
+
+
+def tipo_por_seccion(seccion: str | None, tipos: Iterable[TipoActividad]) -> TipoActividad | None:
+    if not seccion:
+        return None
+    buscada = seccion.casefold().strip()
+    for t in tipos:
+        if any(s.casefold().strip() == buscada for s in t.secciones):
+            return t
+    return None
+
+
+def vencimiento(tipo: TipoActividad | None, desde: datetime) -> datetime | None:
+    """Fecha límite para responder, o None si el tipo no tiene plazo."""
+    if tipo is None:
+        return None
+    if tipo.plazo_horas is not None:
+        return desde + timedelta(hours=tipo.plazo_horas)
+    if tipo.plazo_fin_de_mes:
+        return fin_de_mes(desde)
+    return None
+
+
+def fin_de_mes(desde: datetime) -> datetime:
+    """Último instante del mes en Colombia (= 00:00 del día 1 siguiente, hora local)."""
+    local = desde + BOGOTA
+    siguiente = (local.replace(day=28) + timedelta(days=4)).replace(
+        day=1, hour=0, minute=0, second=0, microsecond=0
+    )
+    return (siguiente - BOGOTA).astimezone(UTC)
+
+
+def vencimiento_tema(
+    clasificado: bool, plazo: PlazoTema, tipo: TipoActividad | None, desde: datetime
+) -> datetime | None:
+    """Vencimiento de un pendiente según el plazo confirmado del tema."""
+    if not clasificado:
+        return None
+    if plazo.modo == "horas" and plazo.horas:
+        return desde + timedelta(hours=plazo.horas)
+    if plazo.modo == "fecha":
+        return plazo.vence_el
+    if plazo.modo == "fin_de_mes":
+        return fin_de_mes(desde)
+    if plazo.modo == "sin_plazo":
+        return None
+    return vencimiento(tipo, desde)
+
+
+def estado_al_cerrar(vence_en: datetime | None, cerrado_en: datetime) -> EstadoPendiente:
+    return "cerrado_tarde" if vence_en is not None and cerrado_en > vence_en else "cerrado_a_tiempo"
+
+
+@dataclass(slots=True)
+class _EstadoTema:
+    tipo: TipoActividad | None
+    abierto: PendienteActivo | NuevoPendiente | None
+    clasificado: bool = True
+    plazo: PlazoTema = field(default_factory=PlazoTema)
+
+
+def planificar(
+    mensajes: Iterable[Mensaje],
+    personajes: Iterable[Personaje],
+    tipos: Iterable[TipoActividad],
+    temas: Mapping[str, TemaSeguido],
+    vistos: set[str],
+) -> Plan:
+    """Decide qué temas seguir y qué pendientes abrir o cerrar con los mensajes nuevos de un foro.
+
+    `temas` son los temas activos del foro por clave; `vistos`, los guid ya guardados.
+    """
+    personajes = list(personajes)
+    tipos_por_id = {t.id: t for t in tipos}
+    plan = Plan()
+    estados: dict[str, _EstadoTema] = {
+        clave: _EstadoTema(
+            tipos_por_id.get(t.tipo_id) if t.tipo_id else None,
+            t.pendiente,
+            t.clasificado,
+            t.plazo,
+        )
+        for clave, t in temas.items()
+    }
+    nuevos = sorted(
+        (m for m in mensajes if m.guid not in vistos), key=lambda m: (m.publicado_en, m.guid)
+    )
+    vistos = set(vistos)
+
+    for m in nuevos:
+        if m.guid in vistos:  # repetido dentro del mismo feed
+            continue
+        vistos.add(m.guid)
+        mio = personaje_de(m, personajes)
+        estado = estados.get(m.tema_clave)
+
+        if estado is None:
+            if mio is None:
+                continue  # tema que no sigo
+            tipo = tipo_por_seccion(m.seccion, tipos_por_id.values())
+            plan.temas.append(
+                NuevoTema(
+                    clave=m.tema_clave,
+                    titulo=m.tema_titulo,
+                    url=m.url,
+                    seccion=m.seccion,
+                    personaje_id=mio.id,
+                    tipo_id=tipo.id if tipo else None,
+                )
+            )
+            # La sección solo sugiere el tipo: el tema queda por clasificar en el dashboard.
+            estado = estados[m.tema_clave] = _EstadoTema(tipo, None, clasificado=False)
+
+        plan.mensajes.append(
+            NuevoMensaje(
+                guid=m.guid,
+                tema_clave=m.tema_clave,
+                autor=m.autor,
+                es_mio=mio is not None,
+                publicado_en=m.publicado_en,
+            )
+        )
+
+        if mio is not None:
+            _cerrar(estado, m.publicado_en, plan)
+        elif estado.abierto is None:
+            nuevo = NuevoPendiente(
+                tema_clave=m.tema_clave,
+                tipo_id=estado.tipo.id if estado.tipo else None,
+                titulo=m.tema_titulo,
+                creado_en=m.publicado_en,
+                vence_en=vencimiento_tema(
+                    estado.clasificado, estado.plazo, estado.tipo, m.publicado_en
+                ),
+            )
+            plan.pendientes.append(nuevo)
+            estado.abierto = nuevo
+
+    return plan
+
+
+def _cerrar(estado: _EstadoTema, cuando: datetime, plan: Plan) -> None:
+    abierto = estado.abierto
+    if abierto is None:
+        return
+    final = estado_al_cerrar(abierto.vence_en, cuando)
+    if isinstance(abierto, NuevoPendiente):
+        abierto.cerrado_en = cuando
+        abierto.estado = final
+    else:
+        plan.cierres.append(Cierre(abierto.id, cuando, final))
+    estado.abierto = None
+
+
+def actualizar_estados(
+    pendientes: Iterable[PendienteActivo],
+    tipos: Mapping[int, TipoActividad],
+    ahora: datetime,
+) -> list[tuple[int, EstadoPendiente]]:
+    """Cambios por paso del tiempo.
+
+    Abierto -> atrasado al vencer; sin plazo -> dormido tras N días sin responder.
+    """
+    cambios: list[tuple[int, EstadoPendiente]] = []
+    for p in pendientes:
+        if p.estado != "abierto":
+            continue
+        tipo = tipos.get(p.tipo_id) if p.tipo_id is not None else None
+        if p.vence_en is not None:
+            if ahora > p.vence_en and (tipo is None or tipo.puede_atrasarse):
+                cambios.append((p.id, "atrasado"))
+        elif (
+            tipo is not None
+            and tipo.aviso_inactividad_dias is not None
+            and ahora - p.creado_en > timedelta(days=tipo.aviso_inactividad_dias)
+        ):
+            cambios.append((p.id, "dormido"))
+    return cambios
