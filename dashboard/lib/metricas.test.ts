@@ -17,6 +17,7 @@ function p(parcial: Partial<Pendiente>): Pendiente {
     tipo: "Duelo",
     conPlazo: true,
     sinClasificar: false,
+    manual: false,
     creadoEn: h(-10),
     venceEn: h(38),
     cerradoEn: null,

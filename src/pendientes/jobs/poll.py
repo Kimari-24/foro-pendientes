@@ -44,7 +44,8 @@ def procesar_foro(db: Supabase, foro: Foro, *, seco: bool, bajar: Descargar = de
         return f"{foro.nombre}: {len(mensajes)} mensajes leídos; sin personajes registrados"
     temas = repo.temas_activos(db, foro.id)
     vistos = repo.guids_vistos(db, foro.id, (m.guid for m in mensajes))
-    plan = planificar(mensajes, personajes, repo.tipos(db), temas, vistos)
+    archivados = repo.claves_archivadas(db, foro.id)
+    plan = planificar(mensajes, personajes, repo.tipos(db), temas, vistos, archivados)
     if not seco and not plan.vacio():
         repo.guardar(db, foro.id, plan, temas)
     cerrados = sum(1 for p in plan.pendientes if p.estado != "abierto") + len(plan.cierres)

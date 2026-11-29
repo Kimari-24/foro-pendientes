@@ -17,6 +17,11 @@ export function finDelDia(dia: string): Date {
   return new Date(Date.UTC(a, m - 1, d + 1) + DESFASE);
 }
 
+/** Inverso de finDelDia: el día (YYYY-MM-DD) que se eligió como fecha de cierre. */
+export function diaDeCierre(venceEl: string): string {
+  return new Date(new Date(venceEl).getTime() - DESFASE - 1).toISOString().slice(0, 10);
+}
+
 export interface Plazo {
   modo: PlazoModo;
   horas: number | null;

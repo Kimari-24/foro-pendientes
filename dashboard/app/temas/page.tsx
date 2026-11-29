@@ -3,9 +3,10 @@ import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { usuarioActual } from "@/lib/auth";
 import { obtenerDatos } from "@/lib/datos";
-import type { Tema } from "@/lib/tipos";
+import type { Tema, TipoActividad } from "@/lib/tipos";
 import { EsqueletoTablero } from "../_componentes/Esqueleto";
 import { Nav } from "../_componentes/Nav";
+import { AccionesTema } from "./AccionesTema";
 
 export default function PaginaTemas() {
   return (
@@ -24,7 +25,7 @@ export default function PaginaTemas() {
 async function Listado() {
   const usuario = await usuarioActual();
   if (!usuario) redirect("/login");
-  const { temas } = await obtenerDatos();
+  const { temas, tipos } = await obtenerDatos();
   const activos = temas.filter((t) => t.estado === "activo");
   const archivados = temas.filter((t) => t.estado === "archivado");
 
@@ -34,13 +35,13 @@ async function Listado() {
         Un tema se sigue solo en cuanto uno de tus personajes publica en él. <span className="lcd text-text">{activos.length}</span> activos ·{" "}
         <span className="lcd text-text">{archivados.length}</span> archivados.
       </p>
-      <Tabla titulo="Activos" temas={activos} vacio="No sigues ningún tema todavía." />
-      {archivados.length > 0 && <Tabla titulo="Archivados" temas={archivados} vacio="" />}
+      <Tabla titulo="Activos" temas={activos} tipos={tipos} vacio="No sigues ningún tema todavía." />
+      {archivados.length > 0 && <Tabla titulo="Archivados" temas={archivados} tipos={tipos} vacio="" />}
     </div>
   );
 }
 
-function Tabla({ titulo, temas, vacio }: { titulo: string; temas: Tema[]; vacio: string }) {
+function Tabla({ titulo, temas, tipos, vacio }: { titulo: string; temas: Tema[]; tipos: TipoActividad[]; vacio: string }) {
   return (
     <section className="space-y-3">
       <h2 className="text-base font-semibold">{titulo}</h2>
@@ -55,6 +56,7 @@ function Tabla({ titulo, temas, vacio }: { titulo: string; temas: Tema[]; vacio:
                 <th className="hidden text-left sm:table-cell">Personaje</th>
                 <th className="hidden text-left md:table-cell">Sección</th>
                 <th className="text-left">Tipo</th>
+                <th className="w-px" aria-label="Acciones" />
               </tr>
             </thead>
             <tbody>
@@ -74,6 +76,9 @@ function Tabla({ titulo, temas, vacio }: { titulo: string; temas: Tema[]; vacio:
                         Sin clasificar
                       </Link>
                     )}
+                  </td>
+                  <td>
+                    <AccionesTema tema={t} tipos={tipos} />
                   </td>
                 </tr>
               ))}

@@ -1,6 +1,6 @@
 import type { ForoBasico } from "./enlaces";
 
-export type EstadoPendiente = "abierto" | "cerrado_a_tiempo" | "atrasado" | "cerrado_tarde" | "dormido";
+export type EstadoPendiente = "abierto" | "cerrado_a_tiempo" | "atrasado" | "cerrado_tarde" | "dormido" | "descartado";
 export type PlazoModo = "tipo" | "horas" | "fecha" | "fin_de_mes" | "sin_plazo";
 
 export interface Pendiente {
@@ -14,6 +14,8 @@ export interface Pendiente {
   conPlazo: boolean;
   /** El tema aún no se clasificó en el dashboard. */
   sinClasificar: boolean;
+  /** Anotado con /nuevo: no tiene tema que lo cierre. */
+  manual: boolean;
   creadoEn: string; // ISO, fecha del mensaje ajeno
   venceEn: string | null;
   cerradoEn: string | null;

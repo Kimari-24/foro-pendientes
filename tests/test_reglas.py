@@ -141,6 +141,10 @@ class TestPlanificar:
         assert isinstance(plan.pendientes[0], NuevoPendiente)
         assert (plan.pendientes[0].tipo_id, plan.pendientes[0].vence_en) == (12, None)
 
+    def test_tema_archivado_no_se_vuelve_a_seguir(self) -> None:
+        plan = planificar([mio("1", 0), msg("2", 1)], [YO], TIPOS, {}, set(), {"t1"})
+        assert plan.vacio()
+
     def test_seccion_sin_configurar_queda_sin_tipo(self) -> None:
         plan = planificar([mio("1", 0, seccion="Gran Bretaña")], [YO], TIPOS, {}, set())
         assert plan.temas[0].tipo_id is None

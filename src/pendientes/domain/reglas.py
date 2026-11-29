@@ -110,10 +110,12 @@ def planificar(
     tipos: Iterable[TipoActividad],
     temas: Mapping[str, TemaSeguido],
     vistos: set[str],
+    archivados: set[str] | None = None,
 ) -> Plan:
     """Decide qué temas seguir y qué pendientes abrir o cerrar con los mensajes nuevos de un foro.
 
-    `temas` son los temas activos del foro por clave; `vistos`, los guid ya guardados.
+    `temas` son los temas activos del foro por clave; `vistos`, los guid ya guardados;
+    `archivados`, claves de temas terminados que no se vuelven a seguir solos.
     """
     personajes = list(personajes)
     tipos_por_id = {t.id: t for t in tipos}
@@ -140,8 +142,8 @@ def planificar(
         estado = estados.get(m.tema_clave)
 
         if estado is None:
-            if mio is None:
-                continue  # tema que no sigo
+            if mio is None or m.tema_clave in (archivados or set()):
+                continue  # tema que no sigo, o que archivé
             tipo = tipo_por_seccion(m.seccion, tipos_por_id.values())
             plan.temas.append(
                 NuevoTema(

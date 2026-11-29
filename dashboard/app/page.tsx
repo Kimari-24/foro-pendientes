@@ -9,6 +9,7 @@ import type { Pendiente } from "@/lib/tipos";
 import { Dato } from "./_componentes/Dato";
 import { EsqueletoTablero } from "./_componentes/Esqueleto";
 import { Nav } from "./_componentes/Nav";
+import { marcarHecho } from "./temas/acciones";
 
 export default function PaginaPendientes() {
   return (
@@ -130,7 +131,14 @@ async function Tablero() {
                     </td>
                     <td className="lcd whitespace-nowrap text-right">{p.venceEn ? relativo(p.venceEn, ahora) : "—"}</td>
                     <td>
-                      <Estado p={p} ahora={ahora} />
+                      <span className="flex items-center gap-2">
+                        <Estado p={p} ahora={ahora} />
+                        {p.manual && (
+                          <form action={marcarHecho.bind(null, p.id)}>
+                            <button className="enlace text-xs">Ya lo hice</button>
+                          </form>
+                        )}
+                      </span>
                     </td>
                   </tr>
                 ))}

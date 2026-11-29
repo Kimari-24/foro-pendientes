@@ -1,7 +1,7 @@
 "use client";
 
-import { useActionState, useState } from "react";
-import { describirPlazoTipo } from "@/lib/plazos";
+import { useActionState, useEffect, useState } from "react";
+import { describirPlazoTipo, diaDeCierre } from "@/lib/plazos";
 import type { PlazoModo, Tema, TipoActividad } from "@/lib/tipos";
 import { clasificarTema, type Resultado } from "./acciones";
 
@@ -12,12 +12,18 @@ interface Props {
   motivo: string;
   nombre: string;
   detectado: string;
+  /** Tema ya clasificado: arranca con sus valores y no muestra sugerencia. */
+  editando?: boolean;
+  alGuardar?: () => void;
 }
 
-export function Formulario({ tema, tipos, tipoSugerido, motivo, nombre, detectado }: Props) {
+export function Formulario({ tema, tipos, tipoSugerido, motivo, nombre, detectado, editando = false, alGuardar }: Props) {
   const [estado, enviar, enviando] = useActionState<Resultado | null, FormData>(clasificarTema, null);
-  const [tipoId, setTipoId] = useState<number | "">(tipoSugerido ?? "");
-  const [modo, setModo] = useState<PlazoModo>("tipo");
+  const [tipoId, setTipoId] = useState<number | "">((editando ? tema.tipoId : tipoSugerido) ?? "");
+  const [modo, setModo] = useState<PlazoModo>(editando ? tema.plazoModo : "tipo");
+  useEffect(() => {
+    if (estado?.ok) alGuardar?.();
+  }, [estado, alGuardar]);
   const tipo = tipos.find((t) => t.id === tipoId) ?? null;
   const id = `t${tema.id}`;
 
@@ -37,7 +43,7 @@ export function Formulario({ tema, tipos, tipoSugerido, motivo, nombre, detectad
           {tema.titulo}
         </a>
         <span className="text-xs text-text-muted">
-          {tema.foro} · {tema.seccion ?? "sin sección"} · {tema.personaje ?? "—"} · {detectado}
+          {tema.foro} · {tema.seccion ?? "sin sección"} · {tema.personaje ?? "—"}{detectado && ` · ${detectado}`}
         </span>
       </div>
 
@@ -45,7 +51,7 @@ export function Formulario({ tema, tipos, tipoSugerido, motivo, nombre, detectad
         <label className="block">
           <span className="mb-1 flex justify-between text-xs text-text-muted">
             Tipo
-            {tipoSugerido !== null && tipoId === tipoSugerido && <span className="text-accent">Sugerido {motivo}</span>}
+            {!editando && tipoSugerido !== null && tipoId === tipoSugerido && <span className="text-accent">Sugerido {motivo}</span>}
           </span>
           <select name="tipo_id" required value={tipoId} onChange={(e) => setTipoId(e.target.value ? Number(e.target.value) : "")} className="input">
             <option value="" disabled>
@@ -76,13 +82,13 @@ export function Formulario({ tema, tipos, tipoSugerido, motivo, nombre, detectad
         </div>
         {modo === "horas" && (
           <label className="mt-3 flex items-center gap-2">
-            <input name="plazo_horas" type="number" min={1} max={2880} required defaultValue={tipo?.plazoHoras ?? 48} className="input input--sm w-28" />
+            <input name="plazo_horas" type="number" min={1} max={2880} required defaultValue={(editando ? tema.plazoHoras : null) ?? tipo?.plazoHoras ?? 48} className="input input--sm w-28" />
             <span className="text-sm text-text-muted">horas</span>
           </label>
         )}
         {modo === "fecha" && (
           <label className="mt-3 flex items-center gap-2">
-            <input name="vence_el" type="date" required className="input input--sm w-44" />
+            <input name="vence_el" type="date" required defaultValue={editando && tema.venceEl ? diaDeCierre(tema.venceEl) : undefined} className="input input--sm w-44" />
             <span className="text-sm text-text-muted">vence al terminar ese día (hora de Colombia)</span>
           </label>
         )}
@@ -91,7 +97,7 @@ export function Formulario({ tema, tipos, tipoSugerido, motivo, nombre, detectad
 
       <div className="flex flex-wrap items-center gap-4">
         <button disabled={enviando} className="btn btn--primary">
-          {enviando ? "Guardando…" : "Confirmar"}
+          {enviando ? "Guardando…" : editando ? "Guardar cambios" : "Confirmar"}
         </button>
         {estado && (
           <p role={estado.ok ? "status" : "alert"} className={`text-sm ${estado.ok ? "text-ok" : "text-danger"}`}>

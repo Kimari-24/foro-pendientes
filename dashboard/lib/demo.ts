@@ -31,6 +31,7 @@ export function datosDemo(ahora: Date = new Date()): Datos {
     tipo,
     conPlazo: plazoHoras !== null,
     sinClasificar: tipo === null,
+    manual: false,
     creadoEn: iso(-creadoHace),
     venceEn: plazoHoras === null ? null : iso(plazoHoras - creadoHace),
     cerradoEn: cerradoTras === undefined ? null : iso(cerradoTras - creadoHace),
@@ -47,6 +48,7 @@ export function datosDemo(ahora: Date = new Date()): Datos {
     p("Ruinas del norte", ESG, "Ione", "Social", null, 6, "abierto"),
     p("Re: Caos en el callejón Knockturn", HPH, "Kristina", null, null, 3, "abierto"),
     p("Duelo amistoso en el patio", HPH, "Ulises", null, null, 1, "abierto"),
+    { ...p("Carta para la profesora", "Anotado a mano", "", "", 30, 2, "abierto"), personaje: null, tipo: null, manual: true },
     // cerrados (para las métricas)
     ...Array.from({ length: 14 }, (_, i) =>
       p(`Duelo ${i + 1}`, HPH, i % 2 ? "Teo Blackwood" : "Elara Vance", "Duelo", 48, 24 * (i * 6 + 8), i % 5 === 0 ? "cerrado_tarde" : "cerrado_a_tiempo", i % 5 === 0 ? 60 : 10 + i * 2),

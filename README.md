@@ -74,6 +74,9 @@ Ejecutar en orden en el SQL Editor de Supabase:
 3. `0003_permisos_dashboard.sql` — permiso de lectura para la secret key (la usa el dashboard)
 4. `0004_recolector.sql` — permiso de escritura para el recolector y los dos foros
 5. `0005_clasificacion.sql` — nombre, plazo propio y "clasificado" por tema (bandeja Por clasificar)
+6. `0006_telegram.sql` — avisos enviados y estado del bot
+7. `0007_feed_255.sql` — feed de Harrypotterhead con 255 mensajes
+8. `0008_archivar.sql` — estado "descartado" para pendientes de temas archivados
 
 En GitHub (Settings → Secrets → Actions): `SUPABASE_URL` y `SUPABASE_SECRET_KEY`.
 

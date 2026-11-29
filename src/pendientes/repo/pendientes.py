@@ -98,6 +98,13 @@ def temas_activos(db: Supabase, foro_id: int) -> dict[str, TemaSeguido]:
     return temas
 
 
+def claves_archivadas(db: Supabase, foro_id: int) -> set[str]:
+    filas = db.select(
+        "tema", {"select": "clave", "foro_id": f"eq.{foro_id}", "estado": "eq.archivado"}
+    )
+    return {f["clave"] for f in filas}
+
+
 def guids_vistos(db: Supabase, foro_id: int, guids: Iterable[str]) -> set[str]:
     lista = sorted(set(guids))
     if not lista:

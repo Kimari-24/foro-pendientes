@@ -100,6 +100,7 @@ function aPendiente(f: FilaPendiente): Pendiente {
     tipo: f.tipo_actividad?.nombre ?? null,
     conPlazo: f.vence_en !== null,
     sinClasificar: f.tema !== null && !f.tema.clasificado,
+    manual: f.tema === null,
     creadoEn: f.creado_en,
     venceEn: f.vence_en,
     cerradoEn: f.cerrado_en,

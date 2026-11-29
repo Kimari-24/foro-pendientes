@@ -314,6 +314,17 @@ main > h1 {
   }
   @media (min-width: 768px) { .cabecera-metricas { grid-template-columns: 1fr 1fr; } }
 
+  /* ventana modal (editar tema) */
+  .dialogo {
+    width: min(48rem, calc(100vw - 2rem));
+    margin: auto;
+    padding: 16px;
+    color: var(--color-text);
+    background: var(--color-bg);
+    border: 1px solid var(--color-border);
+  }
+  .dialogo::backdrop { background: rgba(0, 0, 0, 0.6); }
+
   /* selector de opciones (content switcher de Carbon) */
   .opcion {
     display: inline-flex;

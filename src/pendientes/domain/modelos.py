@@ -6,7 +6,9 @@ from dataclasses import dataclass, field
 from datetime import datetime
 from typing import Literal
 
-EstadoPendiente = Literal["abierto", "cerrado_a_tiempo", "atrasado", "cerrado_tarde", "dormido"]
+EstadoPendiente = Literal[
+    "abierto", "cerrado_a_tiempo", "atrasado", "cerrado_tarde", "dormido", "descartado"
+]
 
 
 @dataclass(frozen=True, slots=True)

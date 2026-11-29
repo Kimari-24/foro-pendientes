@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { finDeMes, finDelDia, nombreSugerido, sugerirTipo, vencimientoTema } from "./plazos";
+import { diaDeCierre, finDeMes, finDelDia, nombreSugerido, sugerirTipo, vencimientoTema } from "./plazos";
 import type { TipoActividad } from "./tipos";
 
 const tipo = (id: number, nombre: string, extra: Partial<TipoActividad> = {}): TipoActividad => ({
@@ -26,6 +26,7 @@ describe("plazos", () => {
 
   it("fin del día elegido", () => {
     expect(finDelDia("2026-12-15").toISOString()).toBe("2026-12-16T05:00:00.000Z");
+    expect(diaDeCierre("2026-12-16T05:00:00.000Z")).toBe("2026-12-15");
   });
 
   it("cada modo", () => {
