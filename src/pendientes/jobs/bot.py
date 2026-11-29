@@ -14,6 +14,7 @@ from pendientes.domain.bot import (
     Nota,
     ResponderCheckin,
     Update,
+    botones_hecho,
     botones_tipos,
     dia_de_la_nota,
     interpretar,
@@ -100,6 +101,8 @@ def enviar_avisos(db: Supabase, tg: Telegram, ahora: datetime) -> str:
         teclado = (
             botones_tipos(a.pendiente.tema_id, tipos_lista)
             if a.clasificar and a.pendiente.tema_id
+            else botones_hecho(a.pendiente.id)
+            if a.pendiente.tema_id is None  # anotado a mano: nadie lo cierra en el foro
             else None
         )
         tg.enviar(a.texto, teclado)

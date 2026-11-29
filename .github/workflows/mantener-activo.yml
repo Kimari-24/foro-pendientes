@@ -1,0 +1,25 @@
+name: Mantener activo
+
+# GitHub apaga los crons de un repo público tras 60 días sin commits.
+# Un commit mínimo cada mes evita que el recolector y el check-in dejen de correr.
+on:
+  schedule:
+    - cron: "0 15 1 * *" # día 1 de cada mes, 10:00 a. m. en Colombia
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  latido:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          date -u +%Y-%m-%dT%H:%M:%SZ > .github/ultima-actividad.txt
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add .github/ultima-actividad.txt
+          git commit -m "chore: actividad mensual para mantener los crons"
+          git push

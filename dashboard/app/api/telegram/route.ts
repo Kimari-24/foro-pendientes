@@ -2,6 +2,7 @@ import { timingSafeEqual } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { aplicarClasificacion } from "@/lib/clasificacion";
 import { diaBogota } from "@/lib/fechas";
+import { fechaLegible, interpretarNuevo } from "@/lib/nuevo";
 import { supabaseAdmin } from "@/lib/supabase-admin";
 import { escapar, telegram } from "@/lib/telegram";
 
@@ -63,7 +64,24 @@ async function atenderBoton(cb: NonNullable<UpdateTelegram["callback_query"]>, m
 
   const c = /^c:(\d+):(\d+)$/.exec(datos);
   const k = /^k:(\d{4}-\d{2}-\d{2}):(si|no|atrasado)$/.exec(datos);
-  if (c) {
+  const h = /^h:(\d+)$/.exec(datos);
+  if (h) {
+    const sb = supabaseAdmin();
+    const { data: p } = await sb.from("pendiente").select("titulo, vence_en, estado").eq("id", Number(h[1])).maybeSingle();
+    if (!p) throw new Error("pendiente no encontrado");
+    if (["abierto", "atrasado", "dormido"].includes(p.estado as string)) {
+      const ahora = new Date();
+      const tarde = p.vence_en !== null && new Date(p.vence_en as string).getTime() < ahora.getTime();
+      const { error } = await sb
+        .from("pendiente")
+        .update({ cerrado_en: ahora.toISOString(), estado: tarde ? "cerrado_tarde" : "cerrado_a_tiempo" })
+        .eq("id", Number(h[1]));
+      if (error) throw new Error(error.message);
+    }
+    aviso = "Hecho";
+    texto = `<b>${escapar(p.titulo as string)}</b>: hecho.`;
+    revalidatePath("/");
+  } else if (c) {
     const r = await aplicarClasificacion(Number(c[1]), Number(c[2]), null, { modo: "tipo", horas: null, venceEl: null });
     aviso = `Guardado: ${r.tipo}`;
     texto = `<b>${escapar(r.nombre)}</b> clasificado como ${escapar(r.tipo)}.\nSi el plazo o el nombre son otros, cámbialos en Por clasificar.`;
@@ -90,6 +108,29 @@ async function atenderMensaje(msg: Mensaje): Promise<void> {
   const enviar = (t: string) => telegram("sendMessage", { chat_id: msg.chat.id, text: t });
   if (texto.startsWith("/start")) {
     await enviar("Hola. Por aquí te van a llegar los avisos de tus foros y el check-in de las 9 p. m.");
+    return;
+  }
+  if (/^\/nuevo\b/i.test(texto)) {
+    const r = interpretarNuevo(texto, new Date());
+    if (!r.ok) {
+      await enviar(r.error);
+      return;
+    }
+    const sb = supabaseAdmin();
+    const { data: nuevo, error } = await sb
+      .from("pendiente")
+      .insert({ titulo: r.titulo, creado_en: new Date().toISOString(), vence_en: r.venceEn?.toISOString() ?? null })
+      .select("id")
+      .single();
+    if (error || !nuevo) throw new Error(error?.message ?? "sin id");
+    // Este mensaje ya es el aviso de "nuevo": que el recolector no lo repita
+    await sb.from("aviso").insert({ pendiente_id: nuevo.id, clave: "nuevo" });
+    revalidatePath("/");
+    await telegram("sendMessage", {
+      chat_id: msg.chat.id,
+      text: `Anotado «${r.titulo}». ${r.venceEn ? `Vence el ${fechaLegible(r.venceEn)}.` : "Sin plazo."}`,
+      reply_markup: { inline_keyboard: [[{ text: "Ya lo hice", callback_data: `h:${nuevo.id}` }]] },
+    });
     return;
   }
   if (!texto || texto.startsWith("/")) return;

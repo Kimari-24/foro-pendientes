@@ -46,3 +46,22 @@ def primera_categoria(entrada: Any) -> str | None:
         if termino:
             return str(termino).strip()
     return None
+
+
+def titulo_desde_url(url: str) -> str:
+    """Título aproximado sacado del enlace (sin tildes), para temas seguidos a mano.
+
+    `.../gran-bretana/el-baile-de-invierno-62303/` -> "El baile de invierno"
+    `.../t3019p10-no-quiero-recordarte#30309` -> "No quiero recordarte"
+    """
+    import re
+    from urllib.parse import urlsplit
+
+    ruta = urlsplit(url).path.rstrip("/")
+    ultimo = ruta.rsplit("/", 1)[-1]
+    if ultimo.startswith("msg"):  # enlace a un mensaje de SMF
+        ultimo = ruta.rsplit("/", 2)[-2]
+    ultimo = re.sub(r"^t\d+(?:p\d+)?-", "", ultimo)  # Foroactivo
+    ultimo = re.sub(r"-\d+$", "", ultimo)  # número de tema al final (SMF)
+    texto = ultimo.replace("-", " ").strip()
+    return texto[:1].upper() + texto[1:] if texto else url

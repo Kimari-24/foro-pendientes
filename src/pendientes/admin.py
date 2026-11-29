@@ -4,6 +4,7 @@
     uv run --env-file .env python -m pendientes.admin agregar "Elara Vance" --foro harry
     uv run --env-file .env python -m pendientes.admin secciones
     uv run --env-file .env python -m pendientes.admin asignar "Club de duelos" Duelo
+    uv run --env-file .env python -m pendientes.admin seguir <enlace del tema> --personaje Kristina
 
 `--foro` acepta el comienzo del nombre (sin importar mayúsculas). En SMF, si no das
 `--perfil`, se busca el número u= del personaje en el feed actual.
@@ -14,8 +15,12 @@ from __future__ import annotations
 import argparse
 import sys
 from collections import Counter
+from datetime import UTC, datetime
+from urllib.parse import urlsplit
 
 from pendientes.domain.modelos import Foro
+from pendientes.feeds import foroactivo, smf
+from pendientes.feeds.comun import FeedInvalidoError, titulo_desde_url
 from pendientes.jobs.poll import leer_foro
 from pendientes.repo import pendientes as repo
 from pendientes.repo.supabase import Supabase
@@ -84,6 +89,88 @@ def cmd_asignar(db: Supabase, seccion: str, tipo_txt: str) -> None:
     print(f"'{seccion}' -> {tipo.nombre}. Aplica a los temas que se empiecen a seguir desde ahora.")
 
 
+def foro_de_enlace(foros: list[Foro], url: str) -> Foro:
+    host = urlsplit(url).netloc.casefold()
+    for f in foros:
+        if urlsplit(f.url_feed).netloc.casefold() == host:
+            return f
+    raise SystemExit(f"El enlace no es de ningún foro registrado: {host}")
+
+
+def clave_de_enlace(foro: Foro, url: str) -> str:
+    """La misma clave que da el feed para ese tema."""
+    if foro.tipo == "foroactivo":
+        return foroactivo.clave_tema(url)
+    try:
+        return smf.clave_tema(url)
+    except FeedInvalidoError:  # enlace al tema, no a un mensaje
+        partes = urlsplit(url)
+        return f"{partes.scheme}://{partes.netloc}{partes.path}".rstrip("/")
+
+
+def cmd_seguir(db: Supabase, url: str, personaje_txt: str, con_pendiente: bool) -> None:
+    """Sigue un tema donde ya te toca responder (anterior a registrar al personaje)."""
+    foro = foro_de_enlace(repo.foros(db), url)
+    personajes = [
+        p
+        for p in repo.personajes(db, foro.id)
+        if p.nombre.casefold().startswith(personaje_txt.casefold())
+    ]
+    if len(personajes) != 1:
+        raise SystemExit(f"Personaje '{personaje_txt}' no encontrado o ambiguo en {foro.nombre}")
+    personaje = personajes[0]
+    clave = clave_de_enlace(foro, url)
+
+    existente = db.select(
+        "tema", {"select": "id,estado", "foro_id": f"eq.{foro.id}", "clave": f"eq.{clave}"}
+    )
+    if existente:
+        tema_id = existente[0]["id"]
+        if existente[0]["estado"] != "activo":
+            db.update("tema", {"id": f"eq.{tema_id}"}, {"estado": "activo"})
+        print("Ese tema ya estaba registrado.")
+    else:
+        titulo = titulo_desde_url(url)
+        creado = db.insert(
+            "tema",
+            [
+                {
+                    "foro_id": foro.id,
+                    "clave": clave,
+                    "titulo": titulo,
+                    "url": url,
+                    "personaje_id": personaje.id,
+                }
+            ],
+            devolver="id",
+        )
+        tema_id = creado[0]["id"]
+        print(f"Siguiendo «{titulo}» con {personaje.nombre}.")
+
+    if con_pendiente:
+        abiertos = db.select(
+            "pendiente",
+            {"select": "id", "tema_id": f"eq.{tema_id}", "estado": f"in.{repo.ACTIVOS}"},
+        )
+        if abiertos:
+            print("Ya tenía un pendiente abierto.")
+        else:
+            titulo_tema = db.select("tema", {"select": "titulo", "id": f"eq.{tema_id}"})[0][
+                "titulo"
+            ]
+            db.insert(
+                "pendiente",
+                [
+                    {
+                        "tema_id": tema_id,
+                        "titulo": titulo_tema,
+                        "creado_en": datetime.now(UTC).isoformat(),
+                    }
+                ],
+            )
+            print("Pendiente abierto desde ahora. Ponle tipo, nombre y plazo en Por clasificar.")
+
+
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawTextHelpFormatter)
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -96,6 +183,12 @@ def main(argv: list[str] | None = None) -> int:
     s = sub.add_parser("asignar", help="asigna una sección a un tipo de pendiente")
     s.add_argument("seccion")
     s.add_argument("tipo")
+    g = sub.add_parser("seguir", help="sigue a mano un tema donde ya te toca responder")
+    g.add_argument("enlace")
+    g.add_argument("--personaje", required=True)
+    g.add_argument(
+        "--sin-pendiente", action="store_true", help="solo seguirlo, sin abrir un pendiente"
+    )
     args = p.parse_args(argv)
 
     db = Supabase.desde_entorno()
@@ -105,8 +198,10 @@ def main(argv: list[str] | None = None) -> int:
         cmd_agregar(db, args.nombre, args.foro, args.perfil)
     elif args.cmd == "secciones":
         cmd_secciones(db)
-    else:
+    elif args.cmd == "asignar":
         cmd_asignar(db, args.seccion, args.tipo)
+    else:
+        cmd_seguir(db, args.enlace, args.personaje, not args.sin_pendiente)
     return 0
 
 

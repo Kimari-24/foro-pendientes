@@ -33,11 +33,16 @@ uv run --env-file .env python -m pendientes.admin agregar "Nombre" --foro harry 
 uv run --env-file .env python -m pendientes.admin agregar "Nombre" --foro eternal
 uv run --env-file .env python -m pendientes.admin secciones                       # secciones y su tipo
 uv run --env-file .env python -m pendientes.admin asignar "Club de duelos" Duelo
+uv run --env-file .env python -m pendientes.admin seguir <enlace del tema> --personaje Kristina
 ```
+
+`seguir` es para temas donde ya te tocaba responder antes de registrar al personaje: lo sigue y abre un pendiente desde ahora (`--sin-pendiente` para solo seguirlo). El título sale del enlace; corrígelo en Por clasificar.
 
 **Dónde corre cada foro.** Harrypotterhead está detrás de Cloudflare y bloquea las IP de GitHub (403), así que:
 - GitHub Actions lee los demás foros (`--omitir harrypotterhead`) y actualiza los estados.
 - La PC de casa lee Harrypotterhead cada 30 min con el Programador de tareas (`\foro-pendientes\Recolector Harrypotterhead`), que lanza `scripts/recolector-pc.vbs` (sin ventana) → `scripts/recolector-pc.cmd`. El registro queda en `logs/recolector.log`. Solo corre con la PC encendida; al encenderla se pone al día (los plazos cuentan desde la fecha del mensaje).
+
+El feed de Harrypotterhead se lee con `limit=255` (unas 33 h de actividad), así un día con la PC apagada no deja mensajes sin leer. Las páginas de los temas piden iniciar sesión, por eso no hay revisión tema por tema.
 
 Un tema se empieza a seguir cuando uno de tus personajes publica en él. En Foroactivo el feed solo muestra el último mensaje de cada tema: un tema donde ya te respondieron antes de registrar al personaje se detecta cuando vuelvas a publicar.
 
@@ -46,6 +51,10 @@ Un tema se empieza a seguir cuando uno de tus personajes publica en él. En Foro
 En producción: **https://foro-pendientes.vercel.app** (Vercel, raíz `dashboard/`, se publica solo con cada push a `main`).
 
 **Telegram.** Los botones y mensajes llegan al instante por webhook a `/api/telegram` (cabecera `X-Telegram-Bot-Api-Secret-Token` = `TELEGRAM_WEBHOOK_SECRET`). Con el webhook activo, el recolector no usa `getUpdates`; solo envía avisos. El check-in de las 9 p. m. lo manda `.github/workflows/checkin.yml`.
+
+En el bot, `/nuevo Título | 48h` anota un pendiente a mano (también `| 3d`, `| 15/12`, `| fin de mes`, o sin plazo). Como no hay tema que lo cierre, sus mensajes traen el botón «Ya lo hice».
+
+`.github/workflows/mantener-activo.yml` hace un commit el día 1 de cada mes: GitHub apaga los crons tras 60 días sin actividad.
 
 ```bash
 cd dashboard

@@ -200,7 +200,7 @@ def pendientes_para_avisos(db: Supabase) -> list[PendienteAviso]:
                 id=f["id"],
                 titulo=tema.get("nombre") or f["titulo"],
                 url=tema.get("url"),
-                foro=(tema.get("foro") or {}).get("nombre", "—"),
+                foro=(tema.get("foro") or {}).get("nombre", "—") if tema else "Anotado a mano",
                 personaje=(tema.get("personaje") or {}).get("nombre"),
                 tema_id=f["tema_id"],
                 clasificado=bool(tema.get("clasificado", True)),

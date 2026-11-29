@@ -110,3 +110,23 @@ class TestForoactivo:
 def test_feed_ilegible() -> None:
     with pytest.raises(FeedInvalidoError):
         smf.leer(b"<esto no es xml")
+
+
+@pytest.mark.parametrize(
+    ("url", "titulo"),
+    [
+        (
+            "https://harrypotterhead.com/foro/gran-bretana/el-baile-de-invierno-62303/",
+            "El baile de invierno",
+        ),
+        ("https://harrypotterhead.com/foro/tramas/la-caida/msg336552/#msg336552", "La caida"),
+        (
+            "https://eternalspiritgods.foroactivo.com/t3019p10-no-quiero-recordarte#30309",
+            "No quiero recordarte",
+        ),
+    ],
+)
+def test_titulo_desde_url(url: str, titulo: str) -> None:
+    from pendientes.feeds.comun import titulo_desde_url
+
+    assert titulo_desde_url(url) == titulo

@@ -86,7 +86,7 @@ function aPendiente(f: FilaPendiente): Pendiente {
     id: f.id,
     titulo: f.tema?.nombre || f.titulo,
     url: f.tema?.url ?? null,
-    foro: f.tema?.foro?.nombre ?? "—",
+    foro: f.tema ? (f.tema.foro?.nombre ?? "—") : "Anotado a mano",
     personaje: f.tema?.personaje?.nombre ?? null,
     tipo: f.tipo_actividad?.nombre ?? null,
     conPlazo: f.vence_en !== null,

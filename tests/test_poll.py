@@ -15,3 +15,13 @@ def test_filtrar() -> None:
 
 def test_portada() -> None:
     assert portada(ESG.url_feed) == "https://eternalspiritgods.foroactivo.com/"
+
+
+def test_clave_de_enlace_coincide_con_la_del_feed() -> None:
+    from pendientes.admin import clave_de_enlace, foro_de_enlace
+
+    base = "https://harrypotterhead.com/foro/tramas/el-ultimo-juego"
+    assert foro_de_enlace([HPH, ESG], base + "/") == HPH
+    assert clave_de_enlace(HPH, base + "/") == base
+    assert clave_de_enlace(HPH, base + "/msg336552/#msg336552") == base
+    assert clave_de_enlace(ESG, "https://eternalspiritgods.foroactivo.com/t3019p10-x#1") == "3019"

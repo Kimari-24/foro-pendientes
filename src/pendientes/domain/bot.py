@@ -3,6 +3,7 @@
 Datos de los botones (máx. 64 bytes en Telegram):
 - `c:<tema_id>:<tipo_id>`  clasificar un tema nuevo con el plazo de ese tipo
 - `k:<YYYY-MM-DD>:<si|no|atrasado>`  respuesta al check-in del día
+- `h:<pendiente_id>`  marcar como hecho un pendiente anotado a mano (/nuevo)
 Un texto normal después del check-in se guarda como nota de ese check-in.
 """
 
@@ -87,6 +88,11 @@ def interpretar(u: Mapping[str, Any]) -> Update:
 def botones_tipos(tema_id: int, tipos: Iterable[TipoActividad], por_fila: int = 3) -> Teclado:
     botones = [{"text": t.nombre, "callback_data": f"c:{tema_id}:{t.id}"} for t in tipos]
     return [botones[i : i + por_fila] for i in range(0, len(botones), por_fila)]
+
+
+def botones_hecho(pendiente_id: int) -> Teclado:
+    """Para pendientes anotados a mano con /nuevo (los atiende el webhook del dashboard)."""
+    return [[{"text": "Ya lo hice", "callback_data": f"h:{pendiente_id}"}]]
 
 
 def botones_checkin(fecha: str) -> Teclado:
