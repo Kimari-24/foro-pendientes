@@ -146,13 +146,11 @@ async function Tablero() {
                     <td>
                       <span className="flex items-center gap-2">
                         <Estado p={p} ahora={ahora} />
-                        {p.manual && (
-                          <form action={marcarHecho.bind(null, p.id)}>
-                            <button aria-label={`Ya lo hice: ${p.titulo}`} className="enlace text-xs">
-                              Ya lo hice
-                            </button>
-                          </form>
-                        )}
+                        <form action={marcarHecho.bind(null, p.id)}>
+                          <button aria-label={`${p.manual ? "Ya lo hice" : "Ya respondí"}: ${p.titulo}`} className="enlace whitespace-nowrap text-xs">
+                            {p.manual ? "Ya lo hice" : "Ya respondí"}
+                          </button>
+                        </form>
                       </span>
                     </td>
                   </tr>

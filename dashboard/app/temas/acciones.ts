@@ -34,7 +34,10 @@ export async function archivarTema(temaId: number, archivar: boolean): Promise<v
   refrescar();
 }
 
-/** Cierra un pendiente anotado a mano (no hay mensaje del foro que lo cierre). */
+/**
+ * Cierra un pendiente a mano: los anotados con /nuevo (no hay mensaje del foro que los cierre)
+ * y los de temas cuya respuesta el recolector no ve (un mensaje que ya no está en el feed).
+ */
 export async function marcarHecho(pendienteId: number): Promise<void> {
   if (!(await permitido())) return;
   const sb = supabaseAdmin();
