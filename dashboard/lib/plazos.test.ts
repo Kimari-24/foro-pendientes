@@ -14,7 +14,8 @@ const DUELO = tipo(1, "Duelo", { plazoHoras: 48 });
 const CORTA = tipo(2, "Dinámica corta", { plazoHoras: 72 });
 const MENSUAL = tipo(3, "Dinámica mensual", { plazoFinDeMes: true });
 const POCIONES = tipo(6, "Pociones", { secciones: ["Club de pociones"] });
-const TIPOS = [DUELO, CORTA, MENSUAL, POCIONES];
+const MT = tipo(10, "MT", { plazoFinDeMes: true });
+const TIPOS = [DUELO, CORTA, MENSUAL, POCIONES, MT];
 
 const T0 = new Date("2026-11-20T15:00:00Z");
 
@@ -48,6 +49,7 @@ describe("sugerencias", () => {
     expect(sugerirTipo({ titulo: "Clase de pociones avanzadas", seccion: null }, TIPOS, []).tipoId).toBe(6);
     expect(sugerirTipo({ titulo: "Dinámica mensual de diciembre", seccion: null }, TIPOS, []).tipoId).toBe(3);
     expect(sugerirTipo({ titulo: "Evento de invierno", seccion: null }, TIPOS, []).tipoId).toBe(2);
+    expect(sugerirTipo({ titulo: "[MT] La noche de las brujas", seccion: null }, TIPOS, []).tipoId).toBe(10);
   });
 
   it("luego aprende de lo que elegí en la misma sección", () => {

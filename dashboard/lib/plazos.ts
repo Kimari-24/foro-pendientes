@@ -67,6 +67,7 @@ const PALABRAS: [RegExp, string][] = [
   [/\bministerio\b/, "ministerio"],
   [/\bcaminante/, "caminante"],
   [/\bnarrad/, "narrada"],
+  [/\bmt\b/, "mt"],
   [/\bmensual\b/, "dinamica mensual"],
   [/\b(dinamica|evento|torneo)\b/, "dinamica corta"],
 ];
