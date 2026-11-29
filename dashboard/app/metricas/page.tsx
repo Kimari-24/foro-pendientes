@@ -62,11 +62,15 @@ async function Tablero() {
         </div>
         <div className="space-y-3">
           <div>
-            <dt className="text-sm text-text-muted">Respuesta promedio</dt>
+            <dt className="text-sm text-text-muted">Tiempo promedio en responder</dt>
             <dd className="lcd text-2xl">{promedio === null ? "—" : duracion(promedio)}</dd>
+            <dd className="text-xs text-text-muted">
+              {respondidos === 0
+                ? "Se mide desde que te escriben hasta que respondes."
+                : `Desde que te escriben hasta que respondes, en ${respondidos === 1 ? "1 respuesta" : `${respondidos} respuestas`}.`}
+            </dd>
           </div>
           <div className="flex flex-wrap gap-x-6 gap-y-1 text-sm">
-            <Dato titulo="Respondidos" valor={respondidos} />
             <Dato titulo="Vencidos este mes" valor={vencidosMes} tono={vencidosMes ? "text-warning" : ""} />
             <Dato titulo="Racha check-in" valor={`${racha} d`} />
           </div>

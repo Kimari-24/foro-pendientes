@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { diaLocal } from "./fechas";
+import { diaUsuario } from "./fechas";
 import { relativo } from "./formato";
 import { aTiempo, porResponder, rachaCheckin, respuestaPorPersonaje, resumen, ultimosDias, vencidosPorMes, yaRespondidos } from "./metricas";
 import type { Checkin, Pendiente } from "./tipos";
@@ -115,7 +115,7 @@ describe("respuestaPorPersonaje", () => {
 });
 
 describe("check-in", () => {
-  const hoy = diaLocal(AHORA);
+  const hoy = diaUsuario(AHORA);
   const c = (fecha: string, respuesta: Checkin["respuesta"]): Checkin => ({ fecha, respuesta, nota: null });
 
   it("la racha empieza ayer si hoy aún no hay respuesta", () => {

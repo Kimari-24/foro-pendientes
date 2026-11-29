@@ -6,6 +6,14 @@ export function diaLocal(fecha: Date): string {
   return new Date(fecha.getTime() - DESFASE_MS).toISOString().slice(0, 10);
 }
 
+/** Bogotá: UTC-5 todo el año. Tu hora, para el check-in y las notas (los plazos van en CDMX). */
+const DESFASE_USUARIO_MS = 5 * 3_600_000;
+
+/** Día calendario en tu hora (Bogotá), YYYY-MM-DD. */
+export function diaUsuario(fecha: Date): string {
+  return new Date(fecha.getTime() - DESFASE_USUARIO_MS).toISOString().slice(0, 10);
+}
+
 /** Mes calendario en CDMX, YYYY-MM. */
 export function mesLocal(fecha: Date): string {
   return diaLocal(fecha).slice(0, 7);

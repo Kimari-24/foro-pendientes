@@ -1,6 +1,6 @@
 /** Cálculos del dashboard: funciones puras, sin red ni base de datos. */
 
-import { diaLocal, mesLocal, restarDias, restarMeses } from "./fechas";
+import { diaUsuario, mesLocal, restarDias, restarMeses } from "./fechas";
 import type { Checkin, Pendiente, RespuestaCheckin } from "./tipos";
 
 const HORA = 3_600_000;
@@ -142,7 +142,7 @@ export function respuestaPromedio(pendientes: Pendiente[]): number | null {
  */
 export function rachaCheckin(checkins: Checkin[], ahora: Date): number {
   const porDia = new Map(checkins.map((c) => [c.fecha, c.respuesta]));
-  let dia = diaLocal(ahora);
+  let dia = diaUsuario(ahora);
   if (!porDia.has(dia)) dia = restarDias(dia, 1);
   let racha = 0;
   while (porDia.get(dia) === "si") {
@@ -161,7 +161,7 @@ export interface DiaCheckin {
 /** Los últimos `n` días (el más antiguo primero) con su respuesta, o null si no respondí. */
 export function ultimosDias(checkins: Checkin[], ahora: Date, n = 14): DiaCheckin[] {
   const porDia = new Map(checkins.map((c) => [c.fecha, c.respuesta]));
-  const hoy = diaLocal(ahora);
+  const hoy = diaUsuario(ahora);
   return Array.from({ length: n }, (_, i) => {
     const fecha = restarDias(hoy, n - 1 - i);
     return { fecha, respuesta: porDia.get(fecha) ?? null, hoy: fecha === hoy };

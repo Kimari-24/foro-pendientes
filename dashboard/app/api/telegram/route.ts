@@ -1,7 +1,7 @@
 import { timingSafeEqual } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { aplicarClasificacion } from "@/lib/clasificacion";
-import { diaLocal } from "@/lib/fechas";
+import { diaUsuario } from "@/lib/fechas";
 import { fechaLegible, interpretarNuevo } from "@/lib/nuevo";
 import { supabaseAdmin } from "@/lib/supabase-admin";
 import { escapar, telegram } from "@/lib/telegram";
@@ -142,7 +142,7 @@ async function atenderMensaje(msg: Mensaje): Promise<void> {
   if (!texto || texto.startsWith("/")) return;
 
   // Una nota escrita hasta las 6 a. m. va al check-in de la noche anterior
-  const fecha = diaLocal(new Date(Date.now() - 6 * 3_600_000));
+  const fecha = diaUsuario(new Date(Date.now() - 6 * 3_600_000));
   const sb = supabaseAdmin();
   const { data } = await sb.from("checkin").select("fecha").eq("fecha", fecha).maybeSingle();
   if (!data) {

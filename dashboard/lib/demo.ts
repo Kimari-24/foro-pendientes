@@ -1,6 +1,6 @@
 /** Modo demo: datos de ejemplo para ver el dashboard sin Supabase. Nunca en producción. */
 
-import { diaLocal } from "./fechas";
+import { diaUsuario } from "./fechas";
 import type { Checkin, Datos, EstadoPendiente, Pendiente, Tema, TipoActividad } from "./tipos";
 
 export const modoDemo = (): boolean => process.env.DATOS_DEMO === "1" && process.env.NODE_ENV !== "production";
@@ -102,7 +102,7 @@ export function datosDemo(ahora: Date = new Date()): Datos {
 
   const respuestas = ["si", "si", "atrasado", "si", "si", "si", "no", "si", "si", "si", "si", "si", "si"] as const;
   const checkins: Checkin[] = respuestas.map((respuesta, i) => ({
-    fecha: diaLocal(new Date(t - (i + 1) * 24 * HORA)),
+    fecha: diaUsuario(new Date(t - (i + 1) * 24 * HORA)),
     respuesta,
     nota: null,
   }));

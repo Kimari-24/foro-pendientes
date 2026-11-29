@@ -1,6 +1,6 @@
 # foro-pendientes
 
-Detecta cuándo me toca responder en mis foros de rol (harrypotterhead y Eternal Spirit Gods), avisa por Telegram, hace un check-in diario a las 9 p. m. (America/Mexico_City) y muestra cómo voy en un dashboard.
+Detecta cuándo me toca responder en mis foros de rol (harrypotterhead y Eternal Spirit Gods), avisa por Telegram, hace un check-in diario a las 9 p. m. (hora de Bogotá; los plazos de los temas van en hora de CDMX) y muestra cómo voy en un dashboard.
 
 ## Piezas
 

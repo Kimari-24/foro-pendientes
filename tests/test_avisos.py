@@ -85,7 +85,11 @@ class TestAvisos:
         assert "Vence el dom 22 nov, 9:00 a. m." in a.texto
 
     def test_fecha_legible(self) -> None:
-        assert fecha_legible(datetime(2026, 11, 29, 3, 5, tzinfo=UTC)) == "sáb 28 nov, 9:05 p. m."
+        noche = datetime(2026, 11, 29, 3, 5, tzinfo=UTC)
+        assert fecha_legible(noche) == "sáb 28 nov, 9:05 p. m. (CDMX)"
+        # fin de mes (00:00 del día 1 en CDMX) se lee como el último minuto del mes
+        fin_nov = datetime(2026, 12, 1, 6, 0, tzinfo=UTC)
+        assert fecha_legible(fin_nov) == "lun 30 nov, 11:59 p. m. (CDMX)"
 
 
 class TestBot:
@@ -125,7 +129,8 @@ class TestBot:
         assert filas[0][0] == {"text": "Duelo", "callback_data": "c:3:1"}
 
     def test_nota_de_madrugada_va_a_la_noche_anterior(self) -> None:
-        assert dia_de_la_nota(datetime(2026, 11, 29, 7, 0, tzinfo=UTC)) == "2026-11-28"  # 1 a. m.
+        assert dia_de_la_nota(datetime(2026, 11, 29, 7, 0, tzinfo=UTC)) == "2026-11-28"  # 2 a. m.
+        assert dia_de_la_nota(datetime(2026, 11, 29, 11, 30, tzinfo=UTC)) == "2026-11-29"  # 6:30
         assert dia_de_la_nota(datetime(2026, 11, 29, 14, 0, tzinfo=UTC)) == "2026-11-29"
 
 

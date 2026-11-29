@@ -42,7 +42,9 @@ const MESES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "o
 
 /** "sáb 29 nov, 3:05 p. m." en hora de CDMX (igual que el recolector). */
 export function fechaLegible(fecha: Date): string {
-  const l = new Date(fecha.getTime() - 6 * HORA);
+  // Hora de CDMX; un cierre a las 00:00 se muestra como 11:59 p. m. del día anterior
+  let l = new Date(fecha.getTime() - 6 * HORA);
+  if (l.getUTCHours() === 0 && l.getUTCMinutes() === 0) l = new Date(l.getTime() - 60_000);
   const h = l.getUTCHours();
-  return `${DIAS[l.getUTCDay()]} ${l.getUTCDate()} ${MESES[l.getUTCMonth()]}, ${h % 12 || 12}:${String(l.getUTCMinutes()).padStart(2, "0")} ${h < 12 ? "a. m." : "p. m."}`;
+  return `${DIAS[l.getUTCDay()]} ${l.getUTCDate()} ${MESES[l.getUTCMonth()]}, ${h % 12 || 12}:${String(l.getUTCMinutes()).padStart(2, "0")} ${h < 12 ? "a. m." : "p. m."} (CDMX)`;
 }

@@ -1,4 +1,4 @@
-"""Check-in diario de las 9 p. m. (CDMX): pregunta si cumplí, con botones.
+"""Check-in diario de las 9 p. m. (hora de Bogotá): pregunta si cumplí, con botones.
 
 Uso:  uv run --env-file .env python -m pendientes.jobs.checkin
 En GitHub Actions corre a las 03:00 UTC. La respuesta la guarda el recolector.

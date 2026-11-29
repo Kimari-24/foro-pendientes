@@ -16,7 +16,6 @@ from datetime import datetime, timedelta
 from typing import Any, Literal
 
 from pendientes.domain.modelos import TipoActividad
-from pendientes.domain.reglas import ZONA_LOCAL
 
 Respuesta = Literal["si", "no", "atrasado"]
 Boton = dict[str, str]
@@ -105,8 +104,14 @@ def botones_checkin(fecha: str) -> Teclado:
     ]
 
 
+# Bogotá (UTC-5, sin horario de verano): tu hora para el check-in y las notas.
+# Los plazos de los temas siguen en hora de CDMX (reglas.ZONA_LOCAL).
+ZONA_USUARIO = timedelta(hours=-5)
+
+
 def dia_local(ahora: datetime) -> str:
-    return (ahora + ZONA_LOCAL).date().isoformat()
+    """Día calendario en tu hora (Bogotá)."""
+    return (ahora + ZONA_USUARIO).date().isoformat()
 
 
 def dia_de_la_nota(ahora: datetime) -> str:

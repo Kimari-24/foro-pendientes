@@ -2,7 +2,7 @@ name: Check-in diario
 
 on:
   schedule:
-    - cron: "0 3 * * *" # 9:00 p. m. en CDMX (UTC-6)
+    - cron: "0 2 * * *" # 9:00 p. m. en Bogotá (UTC-5)
   workflow_dispatch:
 
 jobs:

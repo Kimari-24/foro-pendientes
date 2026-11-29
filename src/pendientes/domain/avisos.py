@@ -50,13 +50,17 @@ class Aviso:
 
 
 def fecha_legible(fecha: datetime) -> str:
-    """'sáb 29 nov, 3:05 p. m.' en hora de CDMX."""
+    """'sáb 29 nov, 3:05 p. m. (CDMX)'. Un plazo que cierra a las 00:00 se muestra como 11:59 p. m.
+    del día anterior: "fin de mes" se lee como el último día del mes y no como el 1 del siguiente.
+    """
     local = fecha + ZONA_LOCAL
+    if local.hour == 0 and local.minute == 0:
+        local -= timedelta(minutes=1)
     hora = local.hour % 12 or 12
     sufijo = "a. m." if local.hour < 12 else "p. m."
     return (
         f"{_DIAS[local.weekday()]} {local.day} {_MESES[local.month - 1]}, "
-        f"{hora}:{local.minute:02d} {sufijo}"
+        f"{hora}:{local.minute:02d} {sufijo} (CDMX)"
     )
 
 

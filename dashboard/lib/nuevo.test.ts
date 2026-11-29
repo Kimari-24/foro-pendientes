@@ -25,5 +25,6 @@ describe("/nuevo", () => {
     expect(vence("/nuevo X | 31/13")[1]).toContain("no existe");
   });
   it("comando con nombre del bot", () => expect(vence("/nuevo@Foro_reminder_bot Algo")).toEqual(["Algo", null]));
-  it("fecha legible", () => expect(fechaLegible(new Date("2026-11-29T03:05:00Z"))).toBe("sáb 28 nov, 9:05 p. m."));
+  it("fecha legible", () => expect(fechaLegible(new Date("2026-11-29T03:05:00Z"))).toBe("sáb 28 nov, 9:05 p. m. (CDMX)"));
+  it("fin de mes se lee como el último día", () => expect(fechaLegible(new Date("2026-12-01T06:00:00Z"))).toBe("lun 30 nov, 11:59 p. m. (CDMX)"));
 });
