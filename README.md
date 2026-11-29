@@ -80,7 +80,7 @@ Ejecutar en orden en el SQL Editor de Supabase:
 9. `0009_tipo_mt.sql` — tipo MT (cierre a fin de mes)
 10. `0010_inicio_tema.sql` — fecha de inicio del tema: "fin de mes" es el del mes en que empezó
 11. `0011_foro_revisado.sql` — hora de la última lectura de cada foro (se ve en Pendientes)
-12. `0012_dinamicas_del_foro.sql` — dinámicas del foro: MOD, Item, Nimbus, Lucha, Situación, Misión, Ritual, CADS, Caza y M. Antigua
+12. `0012_dinamicas_del_foro.sql` — dinámicas del foro: MOD, Item, Nimbus, Lucha, Situación, Misión, Ritual, Caos, Caza y M. Antigua
 
 En GitHub (Settings → Secrets → Actions): `SUPABASE_URL` y `SUPABASE_SECRET_KEY`.
 

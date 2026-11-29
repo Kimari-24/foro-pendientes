@@ -71,7 +71,7 @@ const PALABRAS: [RegExp, string][] = [
   [/\bsituacion/, "situacion"],
   [/\bmision/, "mision"],
   [/\britual/, "ritual"],
-  [/\bcads\b/, "cads"],
+  [/\bcaos\b/, "caos"],
   [/\bcaza\b/, "caza"],
   [/\b(m\.? ?antigua|magia antigua)/, "m. antigua"],
   [/\bclase\b/, "clase"],

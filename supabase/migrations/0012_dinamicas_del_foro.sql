@@ -11,7 +11,7 @@ values
     ('Situación', null, false, '{24,6,0}', 5, true),
     ('Misión', null, false, '{24,6,0}', 5, true),
     ('Ritual', null, false, '{24,6,0}', 5, true),
-    ('CADS', null, false, '{24,6,0}', 5, true),
+    ('Caos', null, false, '{24,6,0}', 5, true),
     ('Caza', null, false, '{24,6,0}', 5, true),
     ('M. Antigua', null, false, '{24,6,0}', 5, true)
 on conflict (nombre) do nothing;
