@@ -1,3 +1,5 @@
+import type { ForoBasico } from "./enlaces";
+
 export type EstadoPendiente = "abierto" | "cerrado_a_tiempo" | "atrasado" | "cerrado_tarde" | "dormido";
 export type PlazoModo = "tipo" | "horas" | "fecha" | "fin_de_mes" | "sin_plazo";
 
@@ -54,9 +56,17 @@ export interface Checkin {
   nota: string | null;
 }
 
+export interface PersonajeBasico {
+  id: number;
+  nombre: string;
+  foroId: number;
+}
+
 export interface Datos {
   pendientes: Pendiente[];
   temas: Tema[];
   checkins: Checkin[];
   tipos: TipoActividad[];
+  foros: ForoBasico[];
+  personajes: PersonajeBasico[];
 }

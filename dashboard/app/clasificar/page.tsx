@@ -6,6 +6,7 @@ import { relativo } from "@/lib/formato";
 import { nombreSugerido, sugerirTipo } from "@/lib/plazos";
 import { EsqueletoTablero } from "../_componentes/Esqueleto";
 import { Nav } from "../_componentes/Nav";
+import { AgregarTema } from "./AgregarTema";
 import { Formulario } from "./Formulario";
 
 export default function PaginaClasificar() {
@@ -25,17 +26,24 @@ export default function PaginaClasificar() {
 async function Bandeja() {
   const usuario = await usuarioActual();
   if (!usuario) redirect("/login");
-  const { temas, tipos } = await obtenerDatos();
+  const { temas, tipos, foros, personajes } = await obtenerDatos();
   const ahora = new Date();
   const pendientes = temas.filter((t) => t.estado === "activo" && !t.clasificado).reverse(); // el más antiguo primero
   const historial = temas.filter((t) => t.clasificado);
 
+  const agregar = <AgregarTema foros={foros} personajes={personajes} />;
   if (pendientes.length === 0) {
-    return <p className="text-sm text-text-muted">Todo clasificado. Cuando uno de tus personajes publique en un tema nuevo, aparecerá aquí.</p>;
+    return (
+      <div className="space-y-4">
+        {agregar}
+        <p className="text-sm text-text-muted">Todo clasificado. Cuando uno de tus personajes publique en un tema nuevo, aparecerá aquí.</p>
+      </div>
+    );
   }
 
   return (
     <div className="space-y-4">
+      {agregar}
       <p className="text-sm text-text-muted">
         <span className="lcd text-text">{pendientes.length}</span> {pendientes.length === 1 ? "tema nuevo" : "temas nuevos"}. Mientras no los
         confirmes, sus pendientes no tienen vencimiento.

@@ -52,7 +52,7 @@ export async function obtenerDatos(): Promise<Datos> {
   if (modoDemo()) return datosDemo();
   const sb = supabaseAdmin();
 
-  const [pendientes, temas, checkins, tipos] = await Promise.all([
+  const [pendientes, temas, checkins, tipos, foros, personajes] = await Promise.all([
     sb
       .from("pendiente")
       .select(
@@ -70,14 +70,23 @@ export async function obtenerDatos(): Promise<Datos> {
       .limit(1, { referencedTable: "mensaje" }),
     sb.from("checkin").select("fecha, respuesta, nota").order("fecha", { ascending: false }).limit(400),
     sb.from("tipo_actividad").select("id, nombre, plazo_horas, plazo_fin_de_mes, secciones").order("id"),
+    sb.from("foro").select("id, nombre, tipo, url_feed").order("id"),
+    sb.from("personaje").select("id, nombre, foro_id").order("nombre"),
   ]);
-  for (const r of [pendientes, temas, checkins, tipos]) if (r.error) throw new Error(r.error.message);
+  for (const r of [pendientes, temas, checkins, tipos, foros, personajes]) if (r.error) throw new Error(r.error.message);
 
   return {
     pendientes: (pendientes.data as unknown as FilaPendiente[]).map(aPendiente),
     temas: (temas.data as unknown as FilaTema[]).map(aTema),
     checkins: checkins.data as FilaCheckin[] as Checkin[],
     tipos: (tipos.data as FilaTipo[]).map(aTipo),
+    foros: (foros.data as { id: number; nombre: string; tipo: "smf" | "foroactivo"; url_feed: string }[]).map((f) => ({
+      id: f.id,
+      nombre: f.nombre,
+      tipo: f.tipo,
+      urlFeed: f.url_feed,
+    })),
+    personajes: (personajes.data as { id: number; nombre: string; foro_id: number }[]).map((p) => ({ id: p.id, nombre: p.nombre, foroId: p.foro_id })),
   };
 }
 

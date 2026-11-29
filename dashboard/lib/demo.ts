@@ -100,5 +100,14 @@ export function datosDemo(ahora: Date = new Date()): Datos {
     nota: null,
   }));
 
-  return { pendientes, temas, checkins, tipos };
+  const foros = [
+    { id: 1, nombre: HPH, tipo: "smf" as const, urlFeed: "https://harrypotterhead.com/foro/index.php?action=.xml;type=atom;limit=255" },
+    { id: 2, nombre: ESG, tipo: "foroactivo" as const, urlFeed: "https://eternalspiritgods.foroactivo.com/rss" },
+  ];
+  const personajes = [
+    { id: 1, nombre: "Kristina", foroId: 1 },
+    { id: 2, nombre: "Nicholas", foroId: 1 },
+    { id: 3, nombre: "Ulises", foroId: 1 },
+  ];
+  return { pendientes, temas, checkins, tipos, foros, personajes };
 }

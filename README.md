@@ -36,7 +36,7 @@ uv run --env-file .env python -m pendientes.admin asignar "Club de duelos" Duelo
 uv run --env-file .env python -m pendientes.admin seguir <enlace del tema> --personaje Kristina
 ```
 
-`seguir` es para temas donde ya te tocaba responder antes de registrar al personaje: lo sigue y abre un pendiente desde ahora (`--sin-pendiente` para solo seguirlo). El título sale del enlace; corrígelo en Por clasificar.
+También desde el dashboard: **Por clasificar → Agregar un tema a mano** (enlace + personaje). `seguir` es para temas donde ya te tocaba responder antes de registrar al personaje: lo sigue y abre un pendiente desde ahora (`--sin-pendiente` para solo seguirlo). El título sale del enlace; corrígelo en Por clasificar.
 
 **Dónde corre cada foro.** Harrypotterhead está detrás de Cloudflare y bloquea las IP de GitHub (403), así que:
 - GitHub Actions lee los demás foros (`--omitir harrypotterhead`) y actualiza los estados.
