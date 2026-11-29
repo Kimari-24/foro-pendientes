@@ -3,15 +3,15 @@
 import type { PlazoModo, Tema, TipoActividad } from "./tipos";
 
 const HORA = 3_600_000;
-const DESFASE = 5 * HORA; // Colombia: UTC-5 todo el año
+const DESFASE = 6 * HORA; // Ciudad de México: UTC-6 todo el año
 
-/** Último instante del mes en Colombia (= 00:00 del día 1 siguiente, hora local). */
+/** Último instante del mes en CDMX (= 00:00 del día 1 siguiente, hora local). */
 export function finDeMes(desde: Date): Date {
   const local = new Date(desde.getTime() - DESFASE);
   return new Date(Date.UTC(local.getUTCFullYear(), local.getUTCMonth() + 1, 1) + DESFASE);
 }
 
-/** "2026-12-15" -> fin de ese día en Colombia (00:00 del 16 en hora local). */
+/** "2026-12-15" -> fin de ese día en CDMX (00:00 del 16 en hora local). */
 export function finDelDia(dia: string): Date {
   const [a, m, d] = dia.split("-").map(Number);
   return new Date(Date.UTC(a, m - 1, d + 1) + DESFASE);
@@ -28,20 +28,21 @@ export interface Plazo {
   venceEl: string | null;
 }
 
-export function vencimientoTema(plazo: Plazo, tipo: TipoActividad | null, desde: Date): Date | null {
+/** `inicio`: cuándo empezó el tema. "Fin de mes" es el del mes en que empezó (una MT de noviembre vence el 30 de noviembre). */
+export function vencimientoTema(plazo: Plazo, tipo: TipoActividad | null, desde: Date, inicio: Date | null = null): Date | null {
   switch (plazo.modo) {
     case "horas":
       return plazo.horas ? new Date(desde.getTime() + plazo.horas * HORA) : null;
     case "fecha":
       return plazo.venceEl ? new Date(plazo.venceEl) : null;
     case "fin_de_mes":
-      return finDeMes(desde);
+      return finDeMes(inicio ?? desde);
     case "sin_plazo":
       return null;
     case "tipo":
       if (!tipo) return null;
       if (tipo.plazoHoras !== null) return new Date(desde.getTime() + tipo.plazoHoras * HORA);
-      return tipo.plazoFinDeMes ? finDeMes(desde) : null;
+      return tipo.plazoFinDeMes ? finDeMes(inicio ?? desde) : null;
   }
 }
 

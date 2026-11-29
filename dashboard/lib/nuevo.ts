@@ -10,7 +10,7 @@ export const AYUDA_NUEVO =
 
 const HORA = 3_600_000;
 
-/** "/nuevo Título | 48h" -> título y vencimiento (hora de Colombia). */
+/** "/nuevo Título | 48h" -> título y vencimiento (hora de CDMX). */
 export function interpretarNuevo(texto: string, ahora: Date): Nuevo {
   const cuerpo = texto.replace(/^\/nuevo(@\w+)?/i, "").trim();
   if (!cuerpo) return { ok: false, error: AYUDA_NUEVO };
@@ -27,7 +27,7 @@ export function interpretarNuevo(texto: string, ahora: Date): Nuevo {
   if ((m = /^(\d{1,2})\/(\d{1,2})(?:\/(\d{4}))?$/.exec(plazo))) {
     const [d, mes] = [Number(m[1]), Number(m[2])];
     if (mes < 1 || mes > 12 || d < 1 || d > 31) return { ok: false, error: "Esa fecha no existe. Usa día/mes, por ejemplo 15/12." };
-    const anioHoy = new Date(ahora.getTime() - 5 * HORA).getUTCFullYear();
+    const anioHoy = new Date(ahora.getTime() - 6 * HORA).getUTCFullYear();
     let anio = m[3] ? Number(m[3]) : anioHoy;
     const dia = (a: number) => `${a}-${String(mes).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
     let vence = finDelDia(dia(anio));
@@ -40,9 +40,9 @@ export function interpretarNuevo(texto: string, ahora: Date): Nuevo {
 const DIAS = ["dom", "lun", "mar", "mié", "jue", "vie", "sáb"];
 const MESES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
 
-/** "sáb 29 nov, 3:05 p. m." en hora de Colombia (igual que el recolector). */
+/** "sáb 29 nov, 3:05 p. m." en hora de CDMX (igual que el recolector). */
 export function fechaLegible(fecha: Date): string {
-  const l = new Date(fecha.getTime() - 5 * HORA);
+  const l = new Date(fecha.getTime() - 6 * HORA);
   const h = l.getUTCHours();
   return `${DIAS[l.getUTCDay()]} ${l.getUTCDate()} ${MESES[l.getUTCMonth()]}, ${h % 12 || 12}:${String(l.getUTCMinutes()).padStart(2, "0")} ${h < 12 ? "a. m." : "p. m."}`;
 }

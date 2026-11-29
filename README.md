@@ -1,6 +1,6 @@
 # foro-pendientes
 
-Detecta cuándo me toca responder en mis foros de rol (harrypotterhead y Eternal Spirit Gods), avisa por Telegram, hace un check-in diario a las 9 p. m. (America/Bogota) y muestra cómo voy en un dashboard.
+Detecta cuándo me toca responder en mis foros de rol (harrypotterhead y Eternal Spirit Gods), avisa por Telegram, hace un check-in diario a las 9 p. m. (America/Mexico_City) y muestra cómo voy en un dashboard.
 
 ## Piezas
 
@@ -77,6 +77,8 @@ Ejecutar en orden en el SQL Editor de Supabase:
 6. `0006_telegram.sql` — avisos enviados y estado del bot
 7. `0007_feed_255.sql` — feed de Harrypotterhead con 255 mensajes
 8. `0008_archivar.sql` — estado "descartado" para pendientes de temas archivados
+9. `0009_tipo_mt.sql` — tipo MT (cierre a fin de mes)
+10. `0010_inicio_tema.sql` — fecha de inicio del tema: "fin de mes" es el del mes en que empezó
 
 En GitHub (Settings → Secrets → Actions): `SUPABASE_URL` y `SUPABASE_SECRET_KEY`.
 

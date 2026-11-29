@@ -16,7 +16,7 @@ from datetime import datetime, timedelta
 from typing import Any, Literal
 
 from pendientes.domain.modelos import TipoActividad
-from pendientes.domain.reglas import BOGOTA
+from pendientes.domain.reglas import ZONA_LOCAL
 
 Respuesta = Literal["si", "no", "atrasado"]
 Boton = dict[str, str]
@@ -105,10 +105,10 @@ def botones_checkin(fecha: str) -> Teclado:
     ]
 
 
-def dia_bogota(ahora: datetime) -> str:
-    return (ahora + BOGOTA).date().isoformat()
+def dia_local(ahora: datetime) -> str:
+    return (ahora + ZONA_LOCAL).date().isoformat()
 
 
 def dia_de_la_nota(ahora: datetime) -> str:
     """Una nota escrita hasta las 6 a. m. va al check-in de la noche anterior."""
-    return dia_bogota(ahora - timedelta(hours=6))
+    return dia_local(ahora - timedelta(hours=6))

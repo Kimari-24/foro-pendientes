@@ -20,25 +20,32 @@ const TIPOS = [DUELO, CORTA, MENSUAL, POCIONES, MT];
 const T0 = new Date("2026-11-20T15:00:00Z");
 
 describe("plazos", () => {
-  it("fin de mes en hora de Colombia", () => {
-    expect(finDeMes(new Date("2026-12-01T03:00:00Z")).toISOString()).toBe("2026-12-01T05:00:00.000Z"); // 30 nov 10 p. m.
-    expect(finDeMes(new Date("2026-12-15T12:00:00Z")).toISOString()).toBe("2027-01-01T05:00:00.000Z");
+  it("fin de mes en hora de CDMX", () => {
+    expect(finDeMes(new Date("2026-12-01T03:00:00Z")).toISOString()).toBe("2026-12-01T06:00:00.000Z"); // 30 nov 9 p. m.
+    expect(finDeMes(new Date("2026-12-15T12:00:00Z")).toISOString()).toBe("2027-01-01T06:00:00.000Z");
   });
 
   it("fin del día elegido", () => {
-    expect(finDelDia("2026-12-15").toISOString()).toBe("2026-12-16T05:00:00.000Z");
-    expect(diaDeCierre("2026-12-16T05:00:00.000Z")).toBe("2026-12-15");
+    expect(finDelDia("2026-12-15").toISOString()).toBe("2026-12-16T06:00:00.000Z");
+    expect(diaDeCierre("2026-12-16T06:00:00.000Z")).toBe("2026-12-15");
+  });
+
+  it("fin de mes = el del mes en que empezó el tema", () => {
+    const inicio = new Date("2026-11-03T18:00:00Z");
+    const enDiciembre = new Date("2026-12-02T18:00:00Z");
+    expect(vencimientoTema({ modo: "tipo", horas: null, venceEl: null }, MENSUAL, enDiciembre, inicio)?.toISOString()).toBe("2026-12-01T06:00:00.000Z");
+    expect(vencimientoTema({ modo: "fin_de_mes", horas: null, venceEl: null }, DUELO, enDiciembre, inicio)?.toISOString()).toBe("2026-12-01T06:00:00.000Z");
   });
 
   it("cada modo", () => {
     const v = (modo: Parameters<typeof vencimientoTema>[0]["modo"], horas: number | null = null, venceEl: string | null = null, t = DUELO) =>
       vencimientoTema({ modo, horas, venceEl }, t, T0)?.toISOString() ?? null;
     expect(v("tipo")).toBe("2026-11-22T15:00:00.000Z");
-    expect(v("tipo", null, null, MENSUAL)).toBe("2026-12-01T05:00:00.000Z");
+    expect(v("tipo", null, null, MENSUAL)).toBe("2026-12-01T06:00:00.000Z");
     expect(v("tipo", null, null, POCIONES)).toBeNull();
     expect(v("horas", 10)).toBe("2026-11-21T01:00:00.000Z");
-    expect(v("fecha", null, "2026-12-16T05:00:00.000Z")).toBe("2026-12-16T05:00:00.000Z");
-    expect(v("fin_de_mes")).toBe("2026-12-01T05:00:00.000Z");
+    expect(v("fecha", null, "2026-12-16T06:00:00.000Z")).toBe("2026-12-16T06:00:00.000Z");
+    expect(v("fin_de_mes")).toBe("2026-12-01T06:00:00.000Z");
     expect(v("sin_plazo")).toBeNull();
   });
 });

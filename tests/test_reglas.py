@@ -74,13 +74,13 @@ class TestPlazos:
     def test_plazo_en_horas(self) -> None:
         assert vencimiento(DUELO, T0) == T0 + timedelta(hours=48)
 
-    def test_fin_de_mes_en_hora_de_colombia(self) -> None:
-        # 30 nov 22:00 en Colombia = 1 dic 03:00 UTC: sigue siendo noviembre
+    def test_fin_de_mes_en_hora_de_cdmx(self) -> None:
+        # 30 nov 21:00 en CDMX = 1 dic 03:00 UTC: sigue siendo noviembre
         desde = datetime(2026, 12, 1, 3, 0, tzinfo=UTC)
-        assert vencimiento(MENSUAL, desde) == datetime(2026, 12, 1, 5, 0, tzinfo=UTC)
+        assert vencimiento(MENSUAL, desde) == datetime(2026, 12, 1, 6, 0, tzinfo=UTC)
         # diciembre pasa de año
         assert vencimiento(MENSUAL, datetime(2026, 12, 15, tzinfo=UTC)) == datetime(
-            2027, 1, 1, 5, 0, tzinfo=UTC
+            2027, 1, 1, 6, 0, tzinfo=UTC
         )
 
     def test_sin_tipo_o_sin_plazo(self) -> None:
@@ -96,6 +96,8 @@ class TestPlanificar:
     def test_sigue_el_tema_y_abre_pendiente_cuando_responden(self) -> None:
         plan = planificar([msg("2", 3), mio("1", 0)], [YO], TIPOS, {}, set())
         assert [(t.clave, t.personaje_id, t.tipo_id) for t in plan.temas] == [("t1", 1, 10)]
+        assert plan.temas[0].iniciado_en == T0
+        assert plan.temas[0].url == "https://foro/t1/"
         assert [(m.guid, m.es_mio) for m in plan.mensajes] == [("1", True), ("2", False)]
         assert len(plan.pendientes) == 1
         p = plan.pendientes[0]
@@ -185,6 +187,26 @@ class TestEstados:
 
 
 class TestPlazoTema:
+    def test_fin_de_mes_es_el_del_mes_en_que_empezo_el_tema(self) -> None:
+        inicio = datetime(2026, 11, 3, 18, tzinfo=UTC)
+        respuesta_en_diciembre = datetime(2026, 12, 2, 18, tzinfo=UTC)
+        fin_nov = datetime(2026, 12, 1, 6, tzinfo=UTC)
+        assert (
+            vencimiento_tema(True, PlazoTema(), MENSUAL, respuesta_en_diciembre, inicio) == fin_nov
+        )
+        assert (
+            vencimiento_tema(True, PlazoTema("fin_de_mes"), DUELO, respuesta_en_diciembre, inicio)
+            == fin_nov
+        )
+
+    def test_url_del_tema(self) -> None:
+        from pendientes.domain.reglas import url_del_tema
+
+        assert url_del_tema("https://f.example/foro/sec/tema-x/msg9/#msg9") == (
+            "https://f.example/foro/sec/tema-x/"
+        )
+        assert url_del_tema("https://f.example/t30p10-x#305") == "https://f.example/t30p10-x"
+
     def test_sin_clasificar_no_vence(self) -> None:
         assert vencimiento_tema(False, PlazoTema(), DUELO, T0) is None
 
@@ -194,6 +216,6 @@ class TestPlazoTema:
         assert vencimiento_tema(True, PlazoTema("horas", 10), DUELO, T0) == T0 + timedelta(hours=10)
         assert vencimiento_tema(True, PlazoTema("fecha", vence_el=fecha), DUELO, T0) == fecha
         assert vencimiento_tema(True, PlazoTema("fin_de_mes"), DUELO, T0) == datetime(
-            2026, 12, 1, 5, tzinfo=UTC
+            2026, 12, 1, 6, tzinfo=UTC
         )
         assert vencimiento_tema(True, PlazoTema("sin_plazo"), DUELO, T0) is None

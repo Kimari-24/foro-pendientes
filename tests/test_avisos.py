@@ -79,13 +79,13 @@ class TestAvisos:
     def test_cerrados_no_avisan(self) -> None:
         assert claves(pend(estado="cerrado_a_tiempo"), set(), 1) == []
 
-    def test_texto_escapa_html_y_usa_hora_de_colombia(self) -> None:
+    def test_texto_escapa_html_y_usa_hora_de_cdmx(self) -> None:
         [a] = avisos_por_enviar([pend()], TIPOS, {}, T0)
         assert "Duelo &lt;en&gt; el patio" in a.texto
-        assert "Vence el dom 22 nov, 10:00 a. m." in a.texto
+        assert "Vence el dom 22 nov, 9:00 a. m." in a.texto
 
     def test_fecha_legible(self) -> None:
-        assert fecha_legible(datetime(2026, 11, 29, 2, 5, tzinfo=UTC)) == "sáb 28 nov, 9:05 p. m."
+        assert fecha_legible(datetime(2026, 11, 29, 3, 5, tzinfo=UTC)) == "sáb 28 nov, 9:05 p. m."
 
 
 class TestBot:
@@ -125,7 +125,7 @@ class TestBot:
         assert filas[0][0] == {"text": "Duelo", "callback_data": "c:3:1"}
 
     def test_nota_de_madrugada_va_a_la_noche_anterior(self) -> None:
-        assert dia_de_la_nota(datetime(2026, 11, 29, 6, 0, tzinfo=UTC)) == "2026-11-28"  # 1 a. m.
+        assert dia_de_la_nota(datetime(2026, 11, 29, 7, 0, tzinfo=UTC)) == "2026-11-28"  # 1 a. m.
         assert dia_de_la_nota(datetime(2026, 11, 29, 14, 0, tzinfo=UTC)) == "2026-11-29"
 
 

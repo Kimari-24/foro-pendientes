@@ -4,7 +4,7 @@ name: Mantener activo
 # Un commit mínimo cada mes evita que el recolector y el check-in dejen de correr.
 on:
   schedule:
-    - cron: "0 15 1 * *" # día 1 de cada mes, 10:00 a. m. en Colombia
+    - cron: "0 16 1 * *" # día 1 de cada mes, 10:00 a. m. en CDMX
   workflow_dispatch:
 
 permissions:

@@ -16,7 +16,7 @@ from dataclasses import dataclass
 from datetime import datetime, timedelta
 
 from pendientes.domain.modelos import EstadoPendiente, TipoActividad
-from pendientes.domain.reglas import BOGOTA
+from pendientes.domain.reglas import ZONA_LOCAL
 
 AVISOS_POR_DEFECTO = (24, 6, 0)
 SIN_CERRAR: frozenset[EstadoPendiente] = frozenset({"abierto", "atrasado", "dormido"})
@@ -50,8 +50,8 @@ class Aviso:
 
 
 def fecha_legible(fecha: datetime) -> str:
-    """'sáb 29 nov, 3:05 p. m.' en hora de Colombia."""
-    local = fecha + BOGOTA
+    """'sáb 29 nov, 3:05 p. m.' en hora de CDMX."""
+    local = fecha + ZONA_LOCAL
     hora = local.hour % 12 or 12
     sufijo = "a. m." if local.hour < 12 else "p. m."
     return (

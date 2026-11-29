@@ -1,7 +1,7 @@
-"""Check-in diario de las 9 p. m. (Colombia): pregunta si cumplí, con botones.
+"""Check-in diario de las 9 p. m. (CDMX): pregunta si cumplí, con botones.
 
 Uso:  uv run --env-file .env python -m pendientes.jobs.checkin
-En GitHub Actions corre a las 02:00 UTC. La respuesta la guarda el recolector.
+En GitHub Actions corre a las 03:00 UTC. La respuesta la guarda el recolector.
 """
 
 from __future__ import annotations
@@ -9,7 +9,7 @@ from __future__ import annotations
 import sys
 from datetime import UTC, datetime
 
-from pendientes.domain.bot import botones_checkin, dia_bogota
+from pendientes.domain.bot import botones_checkin, dia_local
 from pendientes.jobs.bot import resumen_checkin
 from pendientes.notify.telegram import Telegram
 from pendientes.repo import pendientes as repo
@@ -23,7 +23,7 @@ def main() -> int:
         return 1
     db = Supabase.desde_entorno()
     ahora = datetime.now(UTC)
-    hoy = dia_bogota(ahora)
+    hoy = dia_local(ahora)
     if repo.checkin_de(db, hoy):
         print(f"El check-in del {hoy} ya está respondido")
         return 0

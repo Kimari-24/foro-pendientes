@@ -1,6 +1,6 @@
 /** Cálculos del dashboard: funciones puras, sin red ni base de datos. */
 
-import { diaBogota, mesBogota, restarDias, restarMeses } from "./fechas";
+import { diaLocal, mesLocal, restarDias, restarMeses } from "./fechas";
 import type { Checkin, Pendiente, RespuestaCheckin } from "./tipos";
 
 const HORA = 3_600_000;
@@ -74,12 +74,12 @@ export interface VencidosMes {
 
 /** Vencidos (atrasados o cerrados tarde) por mes de vencimiento, los últimos `meses` meses incluido el actual. */
 export function vencidosPorMes(pendientes: Pendiente[], ahora: Date, meses = 6): VencidosMes[] {
-  const actual = mesBogota(ahora);
+  const actual = mesLocal(ahora);
   const cuenta = new Map<string, number>();
   for (let i = meses - 1; i >= 0; i--) cuenta.set(restarMeses(actual, i), 0);
   for (const p of pendientes) {
     if (!VENCIDOS.has(p.estado) || !p.venceEn) continue;
-    const mes = mesBogota(new Date(p.venceEn));
+    const mes = mesLocal(new Date(p.venceEn));
     if (cuenta.has(mes)) cuenta.set(mes, (cuenta.get(mes) ?? 0) + 1);
   }
   return [...cuenta].map(([mes, cantidad]) => ({ mes, cantidad }));
@@ -126,7 +126,7 @@ export function respuestaPromedio(pendientes: Pendiente[]): number | null {
  */
 export function rachaCheckin(checkins: Checkin[], ahora: Date): number {
   const porDia = new Map(checkins.map((c) => [c.fecha, c.respuesta]));
-  let dia = diaBogota(ahora);
+  let dia = diaLocal(ahora);
   if (!porDia.has(dia)) dia = restarDias(dia, 1);
   let racha = 0;
   while (porDia.get(dia) === "si") {
@@ -145,7 +145,7 @@ export interface DiaCheckin {
 /** Los últimos `n` días (el más antiguo primero) con su respuesta, o null si no respondí. */
 export function ultimosDias(checkins: Checkin[], ahora: Date, n = 14): DiaCheckin[] {
   const porDia = new Map(checkins.map((c) => [c.fecha, c.respuesta]));
-  const hoy = diaBogota(ahora);
+  const hoy = diaLocal(ahora);
   return Array.from({ length: n }, (_, i) => {
     const fecha = restarDias(hoy, n - 1 - i);
     return { fecha, respuesta: porDia.get(fecha) ?? null, hoy: fecha === hoy };

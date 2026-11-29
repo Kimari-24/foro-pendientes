@@ -86,6 +86,7 @@ class TemaSeguido:
     plazo: PlazoTema = field(default_factory=PlazoTema)
     titulo: str = ""
     seccion: str | None = None
+    iniciado_en: datetime | None = None
 
 
 @dataclass(slots=True)
@@ -96,6 +97,7 @@ class NuevoTema:
     seccion: str | None
     personaje_id: int
     tipo_id: int | None
+    iniciado_en: datetime | None = None
 
 
 @dataclass(slots=True)

@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { diaBogota } from "./fechas";
+import { diaLocal } from "./fechas";
 import { relativo } from "./formato";
 import { aTiempo, porResponder, rachaCheckin, respuestaPorPersonaje, resumen, ultimosDias, vencidosPorMes } from "./metricas";
 import type { Checkin, Pendiente } from "./tipos";
 
-const AHORA = new Date("2026-11-28T23:00:00Z"); // 6 p. m. en Colombia
+const AHORA = new Date("2026-11-28T23:00:00Z"); // 5 p. m. en CDMX
 const h = (horas: number): string => new Date(AHORA.getTime() + horas * 3_600_000).toISOString();
 
 function p(parcial: Partial<Pendiente>): Pendiente {
@@ -64,10 +64,10 @@ describe("aTiempo", () => {
 });
 
 describe("vencidosPorMes", () => {
-  it("agrupa por mes de vencimiento en hora de Colombia, con meses vacíos", () => {
+  it("agrupa por mes de vencimiento en hora de CDMX, con meses vacíos", () => {
     const meses = vencidosPorMes(
       [
-        p({ estado: "cerrado_tarde", venceEn: "2026-11-01T03:00:00Z" }), // 31 oct 10 p. m. en Colombia
+        p({ estado: "cerrado_tarde", venceEn: "2026-11-01T03:00:00Z" }), // 31 oct 10 p. m. en CDMX
         p({ estado: "atrasado", venceEn: "2026-11-20T15:00:00Z" }),
         p({ estado: "cerrado_a_tiempo", venceEn: "2026-11-20T15:00:00Z" }),
       ],
@@ -98,7 +98,7 @@ describe("respuestaPorPersonaje", () => {
 });
 
 describe("check-in", () => {
-  const hoy = diaBogota(AHORA);
+  const hoy = diaLocal(AHORA);
   const c = (fecha: string, respuesta: Checkin["respuesta"]): Checkin => ({ fecha, respuesta, nota: null });
 
   it("la racha empieza ayer si hoy aún no hay respuesta", () => {

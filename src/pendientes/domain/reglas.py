@@ -27,7 +27,9 @@ from pendientes.domain.modelos import (
     TipoActividad,
 )
 
-BOGOTA = timedelta(hours=-5)  # Colombia no tiene horario de verano
+ZONA_LOCAL = timedelta(
+    hours=-6
+)  # Ciudad de México: UTC-6 todo el año (sin horario de verano desde 2022)
 
 
 def personaje_de(mensaje: Mensaje, personajes: Iterable[Personaje]) -> Personaje | None:
@@ -55,28 +57,38 @@ def tipo_por_seccion(seccion: str | None, tipos: Iterable[TipoActividad]) -> Tip
     return None
 
 
-def vencimiento(tipo: TipoActividad | None, desde: datetime) -> datetime | None:
-    """Fecha límite para responder, o None si el tipo no tiene plazo."""
+def vencimiento(
+    tipo: TipoActividad | None, desde: datetime, inicio: datetime | None = None
+) -> datetime | None:
+    """Fecha límite para responder, o None si el tipo no tiene plazo.
+
+    `inicio` es cuándo empezó el tema: "fin de mes" es el del mes en que empezó
+    (una MT de noviembre vence el 30 de noviembre aunque te respondan en diciembre).
+    """
     if tipo is None:
         return None
     if tipo.plazo_horas is not None:
         return desde + timedelta(hours=tipo.plazo_horas)
     if tipo.plazo_fin_de_mes:
-        return fin_de_mes(desde)
+        return fin_de_mes(inicio or desde)
     return None
 
 
 def fin_de_mes(desde: datetime) -> datetime:
-    """Último instante del mes en Colombia (= 00:00 del día 1 siguiente, hora local)."""
-    local = desde + BOGOTA
+    """Último instante del mes en CDMX (= 00:00 del día 1 siguiente, hora local)."""
+    local = desde + ZONA_LOCAL
     siguiente = (local.replace(day=28) + timedelta(days=4)).replace(
         day=1, hour=0, minute=0, second=0, microsecond=0
     )
-    return (siguiente - BOGOTA).astimezone(UTC)
+    return (siguiente - ZONA_LOCAL).astimezone(UTC)
 
 
 def vencimiento_tema(
-    clasificado: bool, plazo: PlazoTema, tipo: TipoActividad | None, desde: datetime
+    clasificado: bool,
+    plazo: PlazoTema,
+    tipo: TipoActividad | None,
+    desde: datetime,
+    inicio: datetime | None = None,
 ) -> datetime | None:
     """Vencimiento de un pendiente según el plazo confirmado del tema."""
     if not clasificado:
@@ -86,10 +98,18 @@ def vencimiento_tema(
     if plazo.modo == "fecha":
         return plazo.vence_el
     if plazo.modo == "fin_de_mes":
-        return fin_de_mes(desde)
+        return fin_de_mes(inicio or desde)
     if plazo.modo == "sin_plazo":
         return None
-    return vencimiento(tipo, desde)
+    return vencimiento(tipo, desde, inicio)
+
+
+def url_del_tema(url_mensaje: str) -> str:
+    """Enlace al tema, no a un mensaje: sin `/msgNNN/#msgNNN` (SMF) ni `#NNNN` (Foroactivo)."""
+    sin_ancla = url_mensaje.split("#", 1)[0]
+    if "/msg" in sin_ancla:
+        return sin_ancla.split("/msg", 1)[0].rstrip("/") + "/"
+    return sin_ancla
 
 
 def estado_al_cerrar(vence_en: datetime | None, cerrado_en: datetime) -> EstadoPendiente:
@@ -102,6 +122,7 @@ class _EstadoTema:
     abierto: PendienteActivo | NuevoPendiente | None
     clasificado: bool = True
     plazo: PlazoTema = field(default_factory=PlazoTema)
+    inicio: datetime | None = None
 
 
 def planificar(
@@ -126,6 +147,7 @@ def planificar(
             t.pendiente,
             t.clasificado,
             t.plazo,
+            t.iniciado_en,
         )
         for clave, t in temas.items()
     }
@@ -162,14 +184,17 @@ def planificar(
                 NuevoTema(
                     clave=m.tema_clave,
                     titulo=m.tema_titulo,
-                    url=m.url,
+                    url=url_del_tema(m.url),
                     seccion=m.seccion,
                     personaje_id=mio.id,
                     tipo_id=tipo.id if tipo else None,
+                    iniciado_en=m.publicado_en,
                 )
             )
             # La sección solo sugiere el tipo: el tema queda por clasificar en el dashboard.
-            estado = estados[m.tema_clave] = _EstadoTema(tipo, None, clasificado=False)
+            estado = estados[m.tema_clave] = _EstadoTema(
+                tipo, None, clasificado=False, inicio=m.publicado_en
+            )
 
         plan.mensajes.append(
             NuevoMensaje(
@@ -190,7 +215,7 @@ def planificar(
                 titulo=m.tema_titulo,
                 creado_en=m.publicado_en,
                 vence_en=vencimiento_tema(
-                    estado.clasificado, estado.plazo, estado.tipo, m.publicado_en
+                    estado.clasificado, estado.plazo, estado.tipo, m.publicado_en, estado.inicio
                 ),
             )
             plan.pendientes.append(nuevo)

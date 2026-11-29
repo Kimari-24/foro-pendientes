@@ -53,7 +53,7 @@ export interface TipoActividad {
 export type RespuestaCheckin = "si" | "no" | "atrasado";
 
 export interface Checkin {
-  fecha: string; // YYYY-MM-DD, hora de Colombia
+  fecha: string; // YYYY-MM-DD, hora de CDMX
   respuesta: RespuestaCheckin;
   nota: string | null;
 }

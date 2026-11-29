@@ -1,14 +1,14 @@
-/** Colombia está en UTC-5 todo el año (sin horario de verano). */
-const DESFASE_MS = 5 * 3_600_000;
+/** Ciudad de México: UTC-6 todo el año (sin horario de verano desde 2022). */
+const DESFASE_MS = 6 * 3_600_000;
 
-/** Día calendario en Colombia, YYYY-MM-DD. */
-export function diaBogota(fecha: Date): string {
+/** Día calendario en CDMX, YYYY-MM-DD. */
+export function diaLocal(fecha: Date): string {
   return new Date(fecha.getTime() - DESFASE_MS).toISOString().slice(0, 10);
 }
 
-/** Mes calendario en Colombia, YYYY-MM. */
-export function mesBogota(fecha: Date): string {
-  return diaBogota(fecha).slice(0, 7);
+/** Mes calendario en CDMX, YYYY-MM. */
+export function mesLocal(fecha: Date): string {
+  return diaLocal(fecha).slice(0, 7);
 }
 
 /** Resta días a una fecha YYYY-MM-DD. */

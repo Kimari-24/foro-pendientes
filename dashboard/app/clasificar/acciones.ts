@@ -25,6 +25,7 @@ export async function clasificarTema(_previo: Resultado | null, form: FormData):
   const temaId = Number(form.get("tema_id"));
   const tipoId = Number(form.get("tipo_id"));
   const nombre = String(form.get("nombre") ?? "").trim();
+  const enlace = String(form.get("enlace") ?? "").trim() || null;
   const modo = String(form.get("plazo_modo")) as PlazoModo;
   if (!Number.isInteger(temaId) || !Number.isInteger(tipoId) || tipoId <= 0) return { ok: false, mensaje: "Elige un tipo." };
   if (!nombre) return { ok: false, mensaje: "Escribe el nombre de la dinámica." };
@@ -43,7 +44,7 @@ export async function clasificarTema(_previo: Resultado | null, form: FormData):
   }
 
   try {
-    const r = await aplicarClasificacion(temaId, tipoId, nombre, plazo);
+    const r = await aplicarClasificacion(temaId, tipoId, nombre, plazo, enlace);
     revalidatePath("/clasificar");
     revalidatePath("/");
     return { ok: true, mensaje: `"${r.nombre}" clasificado como ${r.tipo}.` };

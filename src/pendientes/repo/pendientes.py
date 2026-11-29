@@ -77,7 +77,8 @@ def temas_activos(db: Supabase, foro_id: int) -> dict[str, TemaSeguido]:
     filas = db.select(
         "tema",
         {
-            "select": "id,clave,titulo,seccion,tipo_id,clasificado,plazo_modo,plazo_horas,vence_el,"
+            "select": "id,clave,titulo,seccion,tipo_id,clasificado,"
+            "plazo_modo,plazo_horas,vence_el,iniciado_en,"
             "pendiente(id,creado_en,vence_en,estado,tipo_id)",
             "foro_id": f"eq.{foro_id}",
             "estado": "eq.activo",
@@ -96,6 +97,7 @@ def temas_activos(db: Supabase, foro_id: int) -> dict[str, TemaSeguido]:
             plazo=PlazoTema(f["plazo_modo"], f["plazo_horas"], _fecha(f["vence_el"])),
             titulo=f["titulo"],
             seccion=f["seccion"],
+            iniciado_en=_fecha(f["iniciado_en"]),
         )
     return temas
 
@@ -132,6 +134,7 @@ def guardar(db: Supabase, foro_id: int, plan: Plan, temas: dict[str, TemaSeguido
                 "seccion": t.seccion,
                 "personaje_id": t.personaje_id,
                 "tipo_id": t.tipo_id,
+                **({"iniciado_en": _iso(t.iniciado_en)} if t.iniciado_en else {}),
             }
             for t in plan.temas
         ],
@@ -260,7 +263,7 @@ def clasificar_tema(db: Supabase, tema_id: int, tipo: TipoActividad, ahora: date
 
     Devuelve el nombre del tema.
     """
-    filas = db.select("tema", {"select": "titulo,nombre", "id": f"eq.{tema_id}"})
+    filas = db.select("tema", {"select": "titulo,nombre,iniciado_en", "id": f"eq.{tema_id}"})
     if not filas:
         raise ValueError(f"El tema {tema_id} no existe")
     nombre = str(filas[0]["nombre"] or filas[0]["titulo"])
@@ -280,7 +283,13 @@ def clasificar_tema(db: Supabase, tema_id: int, tipo: TipoActividad, ahora: date
         {"select": "id,creado_en,estado", "tema_id": f"eq.{tema_id}", "estado": f"in.{ACTIVOS}"},
     )
     for p in pendientes:
-        vence = vencimiento_tema(True, PlazoTema(), tipo, cast(datetime, _fecha(p["creado_en"])))
+        vence = vencimiento_tema(
+            True,
+            PlazoTema(),
+            tipo,
+            cast(datetime, _fecha(p["creado_en"])),
+            _fecha(filas[0]["iniciado_en"]),
+        )
         db.update(
             "pendiente",
             {"id": f"eq.{p['id']}"},
