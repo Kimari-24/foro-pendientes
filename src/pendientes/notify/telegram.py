@@ -72,6 +72,11 @@ class Telegram:
     def responder_boton(self, callback_id: str, texto: str = "") -> None:
         self._llamar("answerCallbackQuery", {"callback_query_id": callback_id, "text": texto})
 
+    def webhook_activo(self) -> bool:
+        """Con webhook (dashboard en Vercel) los botones llegan allá al instante;
+        Telegram no deja usar getUpdates a la vez."""
+        return bool(self._llamar("getWebhookInfo", {}).get("url"))
+
     def updates(self, offset: int) -> list[dict[str, Any]]:
         resultado: list[dict[str, Any]] = self._llamar(
             "getUpdates",

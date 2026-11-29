@@ -27,6 +27,8 @@ RESPUESTAS = {"si": "Sí", "no": "No", "atrasado": "Atrasado"}
 
 
 def procesar_updates(db: Supabase, tg: Telegram, ahora: datetime) -> str:
+    if tg.webhook_activo():
+        return "Telegram: los botones los atiende el webhook del dashboard"
     ultimo = repo.ultimo_update(db)
     hechos = 0
     for crudo in tg.updates(ultimo + 1):

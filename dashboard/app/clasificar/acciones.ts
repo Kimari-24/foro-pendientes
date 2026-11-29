@@ -2,11 +2,10 @@
 
 import { revalidatePath } from "next/cache";
 import { usuarioActual } from "@/lib/auth";
-import { aTipo } from "@/lib/datos";
+import { aplicarClasificacion } from "@/lib/clasificacion";
 import { modoDemo } from "@/lib/demo";
-import { finDelDia, vencimientoTema, type Plazo } from "@/lib/plazos";
-import { supabaseAdmin } from "@/lib/supabase-admin";
-import type { EstadoPendiente, PlazoModo } from "@/lib/tipos";
+import { finDelDia, type Plazo } from "@/lib/plazos";
+import type { PlazoModo } from "@/lib/tipos";
 
 export interface Resultado {
   ok: boolean;
@@ -41,33 +40,12 @@ export async function clasificarTema(_previo: Resultado | null, form: FormData):
     plazo.venceEl = finDelDia(dia).toISOString();
   }
 
-  const sb = supabaseAdmin();
-  const { data: tipoFila, error: errTipo } = await sb.from("tipo_actividad").select("id, nombre, plazo_horas, plazo_fin_de_mes, secciones").eq("id", tipoId).single();
-  if (errTipo || !tipoFila) return { ok: false, mensaje: "Ese tipo no existe." };
-  const tipo = aTipo(tipoFila);
-
-  const { error: errTema } = await sb
-    .from("tema")
-    .update({ tipo_id: tipoId, nombre, plazo_modo: modo, plazo_horas: plazo.horas, vence_el: plazo.venceEl, clasificado: true })
-    .eq("id", temaId);
-  if (errTema) return { ok: false, mensaje: `No se pudo guardar: ${errTema.message}` };
-
-  // El pendiente sin cerrar del tema toma el nuevo plazo, contado desde el mensaje ajeno
-  const { data: abiertos, error: errPend } = await sb.from("pendiente").select("id, creado_en, estado").eq("tema_id", temaId).in("estado", ["abierto", "atrasado", "dormido"]);
-  if (errPend) return { ok: false, mensaje: `Tema guardado, pero no se pudo actualizar su pendiente: ${errPend.message}` };
-
-  const ahora = Date.now();
-  for (const p of abiertos as { id: number; creado_en: string; estado: EstadoPendiente }[]) {
-    const vence = vencimientoTema(plazo, tipo, new Date(p.creado_en));
-    const estado: EstadoPendiente = vence ? (vence.getTime() < ahora ? "atrasado" : "abierto") : p.estado === "atrasado" ? "abierto" : p.estado;
-    const { error } = await sb
-      .from("pendiente")
-      .update({ tipo_id: tipoId, titulo: nombre, vence_en: vence?.toISOString() ?? null, estado })
-      .eq("id", p.id);
-    if (error) return { ok: false, mensaje: `Tema guardado, pero no su pendiente: ${error.message}` };
+  try {
+    const r = await aplicarClasificacion(temaId, tipoId, nombre, plazo);
+    revalidatePath("/clasificar");
+    revalidatePath("/");
+    return { ok: true, mensaje: `"${r.nombre}" clasificado como ${r.tipo}.` };
+  } catch (e) {
+    return { ok: false, mensaje: e instanceof Error ? e.message : "No se pudo guardar." };
   }
-
-  revalidatePath("/clasificar");
-  revalidatePath("/");
-  return { ok: true, mensaje: `"${nombre}" clasificado como ${tipo.nombre}.` };
 }
