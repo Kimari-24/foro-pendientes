@@ -50,7 +50,7 @@ async function Tablero() {
               {f.nombre} revisado <span className="lcd text-text">{relativo(f.revisadoEn as string, ahora)}</span>
             </span>
           ))}
-          . Lo que publiques aparece en la siguiente revisión, cada 30 min con la PC encendida.
+          . Lo que publiques aparece en la siguiente revisión, cada 10 min con la PC encendida.
         </p>
       )}
       {porClasificar > 0 && (

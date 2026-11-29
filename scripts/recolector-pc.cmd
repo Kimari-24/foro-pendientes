@@ -1,6 +1,6 @@
 @echo off
 rem Recolector de Harrypotterhead desde la PC de casa (Cloudflare bloquea a GitHub).
-rem Lo lanza el Programador de tareas cada 30 min mediante recolector-pc.vbs (sin ventana).
+rem Lo lanza el Programador de tareas cada 10 min mediante recolector-pc.vbs (sin ventana).
 setlocal
 cd /d "%~dp0.."
 if not exist logs mkdir logs

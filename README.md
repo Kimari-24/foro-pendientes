@@ -40,7 +40,7 @@ También desde el dashboard: **Por clasificar → Agregar un tema a mano** (enla
 
 **Dónde corre cada foro.** Harrypotterhead está detrás de Cloudflare y bloquea las IP de GitHub (403), así que:
 - GitHub Actions lee los demás foros (`--omitir harrypotterhead`) y actualiza los estados.
-- La PC de casa lee Harrypotterhead cada 30 min con el Programador de tareas (`\foro-pendientes\Recolector Harrypotterhead`), que lanza `scripts/recolector-pc.vbs` (sin ventana) → `scripts/recolector-pc.cmd`. El registro queda en `logs/recolector.log`. Solo corre con la PC encendida; al encenderla se pone al día (los plazos cuentan desde la fecha del mensaje).
+- La PC de casa lee Harrypotterhead cada 10 min con el Programador de tareas (`\foro-pendientes\Recolector Harrypotterhead`), que lanza `scripts/recolector-pc.vbs` (sin ventana) → `scripts/recolector-pc.cmd`. El registro queda en `logs/recolector.log`. Solo corre con la PC encendida; al encenderla se pone al día (los plazos cuentan desde la fecha del mensaje).
 
 El feed de Harrypotterhead se lee con `limit=255` (unas 33 h de actividad), así un día con la PC apagada no deja mensajes sin leer. Las páginas de los temas piden iniciar sesión, por eso no hay revisión tema por tema.
 
