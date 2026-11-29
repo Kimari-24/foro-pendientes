@@ -9,7 +9,7 @@ import type { Pendiente } from "@/lib/tipos";
 import { Dato } from "./_componentes/Dato";
 import { EsqueletoTablero } from "./_componentes/Esqueleto";
 import { Nav } from "./_componentes/Nav";
-import { marcarHecho } from "./temas/acciones";
+import { BotonRespondido } from "./_componentes/BotonRespondido";
 
 export default function PaginaPendientes() {
   return (
@@ -146,11 +146,7 @@ async function Tablero() {
                     <td>
                       <span className="flex items-center gap-2">
                         <Estado p={p} ahora={ahora} />
-                        <form action={marcarHecho.bind(null, p.id)}>
-                          <button aria-label={`${p.manual ? "Ya lo hice" : "Ya respondí"}: ${p.titulo}`} className="enlace whitespace-nowrap text-xs">
-                            {p.manual ? "Ya lo hice" : "Ya respondí"}
-                          </button>
-                        </form>
+                        <BotonRespondido id={p.id} titulo={p.titulo} manual={p.manual} />
                       </span>
                     </td>
                   </tr>
