@@ -6,6 +6,7 @@ from collections.abc import Iterable
 from datetime import datetime
 from typing import Any, cast
 
+from pendientes.domain.avisos import PendienteAviso
 from pendientes.domain.modelos import (
     EstadoPendiente,
     Foro,
@@ -16,6 +17,7 @@ from pendientes.domain.modelos import (
     TemaSeguido,
     TipoActividad,
 )
+from pendientes.domain.reglas import estado_tras_clasificar, vencimiento_tema
 from pendientes.repo.supabase import Fila, Supabase
 
 ACTIVOS = "(abierto,atrasado,dormido)"
@@ -54,6 +56,7 @@ def tipos(db: Supabase) -> list[TipoActividad]:
             aviso_inactividad_dias=f["aviso_inactividad_dias"],
             puede_atrasarse=f["puede_atrasarse"],
             secciones=tuple(f["secciones"] or ()),
+            avisos_antes_horas=tuple(f["avisos_antes_horas"] or ()),
         )
         for f in filas
     ]
@@ -174,3 +177,119 @@ def pendientes_abiertos(db: Supabase) -> list[PendienteActivo]:
 
 def cambiar_estado(db: Supabase, pendiente_id: int, estado: EstadoPendiente) -> None:
     db.update("pendiente", {"id": f"eq.{pendiente_id}"}, {"estado": estado})
+
+
+# --- Telegram -------------------------------------------------------------------------
+
+
+def pendientes_para_avisos(db: Supabase) -> list[PendienteAviso]:
+    filas = db.select(
+        "pendiente",
+        {
+            "select": "id,titulo,tipo_id,creado_en,vence_en,estado,tema_id,"
+            "tema(url,nombre,clasificado,foro(nombre),personaje(nombre))",
+            "estado": f"in.{ACTIVOS}",
+            "order": "creado_en",
+        },
+    )
+    avisos: list[PendienteAviso] = []
+    for f in filas:
+        tema = f.get("tema") or {}
+        avisos.append(
+            PendienteAviso(
+                id=f["id"],
+                titulo=tema.get("nombre") or f["titulo"],
+                url=tema.get("url"),
+                foro=(tema.get("foro") or {}).get("nombre", "—"),
+                personaje=(tema.get("personaje") or {}).get("nombre"),
+                tema_id=f["tema_id"],
+                clasificado=bool(tema.get("clasificado", True)),
+                tipo_id=f["tipo_id"],
+                creado_en=cast(datetime, _fecha(f["creado_en"])),
+                vence_en=_fecha(f["vence_en"]),
+                estado=f["estado"],
+            )
+        )
+    return avisos
+
+
+def avisos_enviados(db: Supabase, pendiente_ids: Iterable[int]) -> dict[int, set[str]]:
+    ids = sorted(set(pendiente_ids))
+    if not ids:
+        return {}
+    filas = db.select(
+        "aviso",
+        {"select": "pendiente_id,clave", "pendiente_id": f"in.({','.join(map(str, ids))})"},
+    )
+    enviados: dict[int, set[str]] = {}
+    for f in filas:
+        enviados.setdefault(f["pendiente_id"], set()).add(f["clave"])
+    return enviados
+
+
+def marcar_avisos(db: Supabase, pendiente_id: int, claves: Iterable[str]) -> None:
+    db.insert(
+        "aviso",
+        [{"pendiente_id": pendiente_id, "clave": c} for c in claves],
+        ignorar_duplicados=True,
+    )
+
+
+def ultimo_update(db: Supabase) -> int:
+    filas = db.select("bot_estado", {"select": "ultimo_update", "id": "eq.1"})
+    return int(filas[0]["ultimo_update"]) if filas else 0
+
+
+def guardar_ultimo_update(db: Supabase, update_id: int) -> None:
+    db.update("bot_estado", {"id": "eq.1"}, {"ultimo_update": update_id})
+
+
+def clasificar_tema(db: Supabase, tema_id: int, tipo: TipoActividad, ahora: datetime) -> str:
+    """Clasifica con el plazo del tipo (desde el bot) y recalcula sus pendientes sin cerrar.
+
+    Devuelve el nombre del tema.
+    """
+    filas = db.select("tema", {"select": "titulo,nombre", "id": f"eq.{tema_id}"})
+    if not filas:
+        raise ValueError(f"El tema {tema_id} no existe")
+    nombre = str(filas[0]["nombre"] or filas[0]["titulo"])
+    db.update(
+        "tema",
+        {"id": f"eq.{tema_id}"},
+        {
+            "tipo_id": tipo.id,
+            "plazo_modo": "tipo",
+            "plazo_horas": None,
+            "vence_el": None,
+            "clasificado": True,
+        },
+    )
+    pendientes = db.select(
+        "pendiente",
+        {"select": "id,creado_en,estado", "tema_id": f"eq.{tema_id}", "estado": f"in.{ACTIVOS}"},
+    )
+    for p in pendientes:
+        vence = vencimiento_tema(True, PlazoTema(), tipo, cast(datetime, _fecha(p["creado_en"])))
+        db.update(
+            "pendiente",
+            {"id": f"eq.{p['id']}"},
+            {
+                "tipo_id": tipo.id,
+                "vence_en": _iso(vence),
+                "estado": estado_tras_clasificar(p["estado"], vence, ahora),
+            },
+        )
+    return nombre
+
+
+def checkin_de(db: Supabase, fecha: str) -> Fila | None:
+    filas = db.select("checkin", {"select": "fecha,respuesta,nota", "fecha": f"eq.{fecha}"})
+    return filas[0] if filas else None
+
+
+def guardar_checkin(db: Supabase, fecha: str, respuesta: str) -> None:
+    db.insert("checkin", [{"fecha": fecha, "respuesta": respuesta}], fusionar_en="fecha")
+
+
+def guardar_nota(db: Supabase, fecha: str, nota: str) -> None:
+    db.update("checkin", {"fecha": f"eq.{fecha}"}, {"nota": nota})

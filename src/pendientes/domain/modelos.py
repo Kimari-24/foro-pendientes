@@ -47,6 +47,7 @@ class TipoActividad:
     aviso_inactividad_dias: int | None = None
     puede_atrasarse: bool = True
     secciones: tuple[str, ...] = ()
+    avisos_antes_horas: tuple[int, ...] = ()
 
 
 @dataclass(frozen=True, slots=True)

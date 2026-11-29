@@ -197,6 +197,15 @@ def _cerrar(estado: _EstadoTema, cuando: datetime, plan: Plan) -> None:
     estado.abierto = None
 
 
+def estado_tras_clasificar(
+    estado: EstadoPendiente, vence_en: datetime | None, ahora: datetime
+) -> EstadoPendiente:
+    """Estado de un pendiente sin cerrar cuando su tema recibe un plazo nuevo."""
+    if vence_en is not None:
+        return "atrasado" if vence_en < ahora else "abierto"
+    return "abierto" if estado == "atrasado" else estado
+
+
 def actualizar_estados(
     pendientes: Iterable[PendienteActivo],
     tipos: Mapping[int, TipoActividad],

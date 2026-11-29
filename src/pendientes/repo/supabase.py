@@ -43,13 +43,19 @@ class Supabase:
         *,
         devolver: str | None = None,
         ignorar_duplicados: bool = False,
+        fusionar_en: str | None = None,
     ) -> list[Fila]:
+        """`fusionar_en`: columna única; si ya existe la fila, se actualiza (upsert)."""
         if not filas:
             return []
         prefer = ["return=representation" if devolver else "return=minimal"]
         if ignorar_duplicados:
             prefer.append("resolution=ignore-duplicates")
+        if fusionar_en:
+            prefer.append("resolution=merge-duplicates")
         params = {"select": devolver} if devolver else {}
+        if fusionar_en:
+            params["on_conflict"] = fusionar_en
         r = self._c.post(
             f"/{tabla}", json=list(filas), params=params, headers={"Prefer": ",".join(prefer)}
         )
