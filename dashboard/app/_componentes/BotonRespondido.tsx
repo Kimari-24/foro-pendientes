@@ -13,7 +13,7 @@ export function BotonRespondido({ id, titulo, manual }: { id: number; titulo: st
         if (!confirm(pregunta)) e.preventDefault();
       }}
     >
-      <button aria-label={`${texto}: ${titulo}`} className="enlace whitespace-nowrap text-xs">
+      <button aria-label={`${texto}: ${titulo}`} className="btn btn--sm btn--tertiary w-full justify-center whitespace-nowrap">
         {texto}
       </button>
     </form>

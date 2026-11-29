@@ -204,6 +204,10 @@ main > h1 {
   .btn--primary:active { background: var(--c-primary-active); }
   .btn--accent { background: var(--color-accent); color: var(--c-on-accent); }
   .btn--accent:hover { background: var(--c-accent-hover); }
+  /* terciario de Carbon: borde azul, se rellena al pasar el mouse (acción secundaria en tablas) */
+  .btn--tertiary { background: transparent; color: var(--c-enlace); border-color: var(--color-primary); }
+  .btn--tertiary:hover { background: var(--color-primary); color: var(--c-on-primary); }
+  .btn--tertiary:active { background: var(--c-primary-active); color: var(--c-on-primary); }
   .btn--danger { background: transparent; color: var(--color-danger); border-color: var(--c-danger-border); }
   .btn--danger:hover { background: #da1e28; color: #ffffff; border-color: #da1e28; }
 

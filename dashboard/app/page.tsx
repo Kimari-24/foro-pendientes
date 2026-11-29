@@ -117,6 +117,7 @@ async function Tablero() {
                   <th className="hidden text-left md:table-cell">Tipo</th>
                   <th className="text-right">Vence</th>
                   <th className="text-left">Estado</th>
+                  <th className="w-px" aria-label="Acciones" />
                 </tr>
               </thead>
               <tbody>
@@ -144,10 +145,10 @@ async function Tablero() {
                     </td>
                     <td className="lcd whitespace-nowrap text-right">{p.venceEn ? relativo(p.venceEn, ahora) : "—"}</td>
                     <td>
-                      <span className="flex items-center gap-2">
-                        <Estado p={p} ahora={ahora} />
-                        <BotonRespondido id={p.id} titulo={p.titulo} manual={p.manual} />
-                      </span>
+                      <Estado p={p} ahora={ahora} />
+                    </td>
+                    <td className="text-right">
+                      <BotonRespondido id={p.id} titulo={p.titulo} manual={p.manual} />
                     </td>
                   </tr>
                 ))}
