@@ -8,3 +8,5 @@ __pycache__/
 dist/
 logs/
 .claude/
+# Playwright CLI output (may contain credentials)
+.playwright-cli/
