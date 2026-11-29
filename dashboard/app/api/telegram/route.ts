@@ -66,7 +66,7 @@ async function atenderBoton(cb: NonNullable<UpdateTelegram["callback_query"]>, m
   if (c) {
     const r = await aplicarClasificacion(Number(c[1]), Number(c[2]), null, { modo: "tipo", horas: null, venceEl: null });
     aviso = `Guardado: ${r.tipo}`;
-    texto = `<b>${escapar(r.nombre)}</b> clasificado como ${escapar(r.tipo)}.\nPara otro plazo o nombre, usa «Por clasificar» en el dashboard.`;
+    texto = `<b>${escapar(r.nombre)}</b> clasificado como ${escapar(r.tipo)}.\nSi el plazo o el nombre son otros, cámbialos en Por clasificar.`;
     revalidatePath("/clasificar");
     revalidatePath("/");
   } else if (k) {
@@ -74,7 +74,7 @@ async function atenderBoton(cb: NonNullable<UpdateTelegram["callback_query"]>, m
     const { error } = await supabaseAdmin().from("checkin").upsert({ fecha, respuesta }, { onConflict: "fecha" });
     if (error) throw new Error(error.message);
     aviso = `Guardado: ${RESPUESTAS[respuesta]}`;
-    texto = `Check-in del ${fecha}: <b>${RESPUESTAS[respuesta]}</b>.\nSi quieres, escríbeme una nota y la guardo con este día.`;
+    texto = `Check-in del ${fecha}: <b>${RESPUESTAS[respuesta]}</b>.\nSi quieres dejar una nota de hoy, escríbela aquí.`;
     revalidatePath("/metricas");
   } else {
     await telegram("answerCallbackQuery", { callback_query_id: cb.id });
@@ -89,7 +89,7 @@ async function atenderMensaje(msg: Mensaje): Promise<void> {
   const texto = (msg.text ?? "").trim();
   const enviar = (t: string) => telegram("sendMessage", { chat_id: msg.chat.id, text: t });
   if (texto.startsWith("/start")) {
-    await enviar("Listo: aquí te llegarán los avisos de tus foros y el check-in de las 9 p. m.");
+    await enviar("Hola. Por aquí te van a llegar los avisos de tus foros y el check-in de las 9 p. m.");
     return;
   }
   if (!texto || texto.startsWith("/")) return;
@@ -99,7 +99,7 @@ async function atenderMensaje(msg: Mensaje): Promise<void> {
   const sb = supabaseAdmin();
   const { data } = await sb.from("checkin").select("fecha").eq("fecha", fecha).maybeSingle();
   if (!data) {
-    await enviar("Aún no respondes el check-in de hoy; la nota se guarda después de responderlo.");
+    await enviar("Primero responde el check-in de hoy y después me mandas la nota.");
     return;
   }
   const { error } = await sb.from("checkin").update({ nota: texto.slice(0, 1000) }).eq("fecha", fecha);

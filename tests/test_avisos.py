@@ -67,7 +67,7 @@ class TestAvisos:
     def test_sin_clasificar_lleva_botones_y_no_recuerda_plazos(self) -> None:
         p = pend(tipo_id=None, vence_horas=None, clasificado=False)
         [a] = avisos_por_enviar([p], TIPOS, {}, T0)
-        assert a.clasificar and "¿qué tipo es?" in a.texto
+        assert a.clasificar and "¿De qué tipo es?" in a.texto
         assert claves(p, {"nuevo"}, 24 * 30) == []
 
     def test_inactividad_para_tipos_sin_plazo(self) -> None:

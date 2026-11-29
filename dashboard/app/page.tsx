@@ -92,7 +92,7 @@ async function Tablero() {
       <section className="space-y-3">
         <h2 className="text-base font-semibold">Por responder</h2>
         {lista.length === 0 ? (
-          <p className="text-sm text-text-muted">Estás al día: nadie espera tu respuesta.</p>
+          <p className="text-sm text-text-muted">No tienes temas por responder.</p>
         ) : (
           <div className="well overflow-x-auto">
             <table className="tabla tabla--compacta">

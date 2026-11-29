@@ -69,7 +69,7 @@ def _cabecera(p: PendienteAviso) -> str:
 
 def _texto_nuevo(p: PendienteAviso) -> str:
     if not p.clasificado:
-        plazo = "Tema nuevo: ¿qué tipo es? (el plazo cuenta desde su mensaje)"
+        plazo = "Tema nuevo. ¿De qué tipo es? El plazo se cuenta desde su mensaje."
     elif p.vence_en:
         plazo = f"Vence el {fecha_legible(p.vence_en)}"
     else:

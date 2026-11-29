@@ -57,7 +57,7 @@ def _atender(db: Supabase, tg: Telegram, u: Update, ahora: datetime) -> None:
             tg.editar(
                 u.message_id,
                 f"<b>{html.escape(nombre)}</b> clasificado como {html.escape(tipo.nombre)}.\n"
-                "Para otro plazo o nombre, usa «Por clasificar» en el dashboard.",
+                "Si el plazo o el nombre son otros, cámbialos en Por clasificar.",
             )
     elif isinstance(accion, ResponderCheckin):
         repo.guardar_checkin(db, accion.fecha, accion.respuesta)
@@ -68,7 +68,7 @@ def _atender(db: Supabase, tg: Telegram, u: Update, ahora: datetime) -> None:
             tg.editar(
                 u.message_id,
                 f"Check-in del {accion.fecha}: <b>{texto}</b>.\n"
-                "Si quieres, escríbeme una nota y la guardo con este día.",
+                "Si quieres dejar una nota de hoy, escríbela aquí.",
             )
     elif isinstance(accion, Nota):
         fecha = dia_de_la_nota(ahora)
@@ -76,11 +76,11 @@ def _atender(db: Supabase, tg: Telegram, u: Update, ahora: datetime) -> None:
             repo.guardar_nota(db, fecha, accion.texto)
             tg.enviar(f"Nota guardada en el check-in del {fecha}.")
         else:
-            tg.enviar(
-                "Aún no respondes el check-in de hoy; la nota se guarda después de responderlo."
-            )
+            tg.enviar("Primero responde el check-in de hoy y después me mandas la nota.")
     elif isinstance(accion, Inicio):
-        tg.enviar("Listo: aquí te llegarán los avisos de tus foros y el check-in de las 9 p. m.")
+        tg.enviar(
+            "Hola. Por aquí te van a llegar los avisos de tus foros y el check-in de las 9 p. m."
+        )
 
 
 def _confirmar(tg: Telegram, callback_id: str, texto: str) -> None:
@@ -121,5 +121,7 @@ def resumen_checkin(db: Supabase, ahora: datetime) -> str:
     if proximos:
         p = proximos[0]
         assert p.vence_en is not None
-        lineas.append(f"Lo próximo: {html.escape(p.titulo)} ({fecha_legible(p.vence_en)}).")
+        lineas.append(
+            f"Lo siguiente que vence: {html.escape(p.titulo)}, el {fecha_legible(p.vence_en)}."
+        )
     return "\n".join(lineas)

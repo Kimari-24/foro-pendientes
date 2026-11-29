@@ -65,7 +65,7 @@ export function Formulario({ tema, tipos, tipoSugerido, motivo, nombre, detectad
       </div>
 
       <fieldset>
-        <legend className="mb-1 text-xs text-text-muted">Plazo para responder (cuenta desde el mensaje que espera tu respuesta)</legend>
+        <legend className="mb-1 text-xs text-text-muted">Plazo para responder (se cuenta desde el último mensaje que te dejaron)</legend>
         <div className="flex flex-wrap gap-px">
           {MODOS.map((m) => (
             <label key={m.valor} className={`opcion ${modo === m.valor ? "opcion--activa" : ""}`}>
