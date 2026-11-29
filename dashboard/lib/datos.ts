@@ -15,7 +15,7 @@ interface FilaPendiente {
   cerrado_en: string | null;
   estado: EstadoPendiente;
   tipo_actividad: Nombre | null;
-  tema: { url: string; nombre: string | null; clasificado: boolean; foro: Nombre | null; personaje: Nombre | null } | null;
+  tema: { url: string; nombre: string | null; titulo: string; clasificado: boolean; foro: Nombre | null; personaje: Nombre | null } | null;
 }
 interface FilaTema {
   id: number;
@@ -56,7 +56,7 @@ export async function obtenerDatos(): Promise<Datos> {
     sb
       .from("pendiente")
       .select(
-        "id, titulo, creado_en, vence_en, cerrado_en, estado, tipo_actividad(nombre), tema(url, nombre, clasificado, foro(nombre), personaje(nombre))",
+        "id, titulo, creado_en, vence_en, cerrado_en, estado, tipo_actividad(nombre), tema(url, nombre, titulo, clasificado, foro(nombre), personaje(nombre))",
       )
       .order("creado_en", { ascending: false })
       .limit(2000),
@@ -93,7 +93,7 @@ export async function obtenerDatos(): Promise<Datos> {
 function aPendiente(f: FilaPendiente): Pendiente {
   return {
     id: f.id,
-    titulo: f.tema?.nombre || f.titulo,
+    titulo: f.tema?.nombre || f.tema?.titulo || f.titulo,
     url: f.tema?.url ?? null,
     foro: f.tema ? (f.tema.foro?.nombre ?? "—") : "Anotado a mano",
     personaje: f.tema?.personaje?.nombre ?? null,

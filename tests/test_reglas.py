@@ -131,7 +131,11 @@ class TestPlanificar:
         assert [(c.pendiente_id, c.estado) for c in tarde.cierres] == [(7, "cerrado_tarde")]
 
     def test_no_reprocesa_mensajes_vistos(self) -> None:
-        temas = {"t1": TemaSeguido(id=1, clave="t1", tipo_id=10)}
+        temas = {
+            "t1": TemaSeguido(
+                id=1, clave="t1", tipo_id=10, titulo="Tema t1", seccion="Club de duelos"
+            )
+        }
         plan = planificar([msg("2", 1)], [YO], TIPOS, temas, {"2"})
         assert plan.vacio()
 
@@ -144,6 +148,18 @@ class TestPlanificar:
     def test_tema_archivado_no_se_vuelve_a_seguir(self) -> None:
         plan = planificar([mio("1", 0), msg("2", 1)], [YO], TIPOS, {}, set(), {"t1"})
         assert plan.vacio()
+
+    def test_mensaje_mio_anterior_no_cierra_el_pendiente(self) -> None:
+        # tema agregado a mano: pendiente abierto "ahora" y el feed trae mensajes viejos
+        abierto = PendienteActivo(id=7, creado_en=T0, vence_en=None, estado="abierto")
+        temas = {"t1": TemaSeguido(id=1, clave="t1", tipo_id=None, pendiente=abierto)}
+        plan = planificar([mio("1", -5), msg("2", -3)], [YO], TIPOS, temas, set())
+        assert plan.cierres == [] and plan.pendientes == []
+
+    def test_toma_titulo_y_seccion_del_feed(self) -> None:
+        temas = {"t1": TemaSeguido(id=1, clave="t1", tipo_id=None, titulo="tema t1 sin tildes")}
+        plan = planificar([msg("2", 1, seccion="Tramas")], [YO], TIPOS, temas, set())
+        assert plan.datos_tema == {1: {"titulo": "Tema t1", "seccion": "Tramas"}}
 
     def test_seccion_sin_configurar_queda_sin_tipo(self) -> None:
         plan = planificar([mio("1", 0, seccion="Gran Bretaña")], [YO], TIPOS, {}, set())

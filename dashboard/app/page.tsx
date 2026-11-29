@@ -46,7 +46,7 @@ async function Tablero() {
             <span className="lcd">{porClasificar}</span> {porClasificar === 1 ? "tema nuevo espera" : "temas nuevos esperan"} que confirmes tipo y plazo.
           </span>
           <Link href="/clasificar" className="enlace">
-            Clasificar →
+            Clasificar
           </Link>
         </p>
       )}

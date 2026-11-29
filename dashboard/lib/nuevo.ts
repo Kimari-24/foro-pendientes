@@ -34,7 +34,7 @@ export function interpretarNuevo(texto: string, ahora: Date): Nuevo {
     if (!m[3] && vence.getTime() < ahora.getTime()) vence = finDelDia(dia(++anio)); // 05/01 en diciembre = enero siguiente
     return { ok: true, titulo, venceEn: vence };
   }
-  return { ok: false, error: `No entendí el plazo «${plazoCrudo}».\n\n${AYUDA_NUEVO}` };
+  return { ok: false, error: `No entendí el plazo "${plazoCrudo}".\n\n${AYUDA_NUEVO}` };
 }
 
 const DIAS = ["dom", "lun", "mar", "mié", "jue", "vie", "sáb"];

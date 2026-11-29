@@ -129,9 +129,22 @@ def planificar(
         )
         for clave, t in temas.items()
     }
-    nuevos = sorted(
-        (m for m in mensajes if m.guid not in vistos), key=lambda m: (m.publicado_en, m.guid)
-    )
+    mensajes = sorted(mensajes, key=lambda m: (m.publicado_en, m.guid))
+    nuevos = [m for m in mensajes if m.guid not in vistos]
+
+    # Título y sección según el feed (el más reciente manda), también con mensajes ya vistos:
+    # así un tema agregado a mano pierde el título sacado del enlace.
+    for m in mensajes:
+        seguido = temas.get(m.tema_clave)
+        if seguido is None:
+            continue
+        cambios = plan.datos_tema.get(seguido.id, {})
+        if m.tema_titulo and m.tema_titulo != seguido.titulo:
+            cambios["titulo"] = m.tema_titulo
+        if m.seccion and not seguido.seccion:
+            cambios["seccion"] = m.seccion
+        if cambios:
+            plan.datos_tema[seguido.id] = cambios
     vistos = set(vistos)
 
     for m in nuevos:
@@ -188,7 +201,9 @@ def planificar(
 
 def _cerrar(estado: _EstadoTema, cuando: datetime, plan: Plan) -> None:
     abierto = estado.abierto
-    if abierto is None:
+    # Un mensaje mío anterior al pendiente no lo cierra (pasa al agregar un tema a mano:
+    # el feed trae mensajes viejos de ese tema).
+    if abierto is None or cuando < abierto.creado_en:
         return
     final = estado_al_cerrar(abierto.vence_en, cuando)
     if isinstance(abierto, NuevoPendiente):

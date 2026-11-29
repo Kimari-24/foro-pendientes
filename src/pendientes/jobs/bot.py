@@ -49,6 +49,11 @@ def procesar_updates(db: Supabase, tg: Telegram, ahora: datetime) -> str:
 def _atender(db: Supabase, tg: Telegram, u: Update, ahora: datetime) -> None:
     accion = u.accion
     if isinstance(accion, Clasificar):
+        ya = db.select("tema", {"select": "clasificado", "id": f"eq.{accion.tema_id}"})
+        if ya and ya[0]["clasificado"]:  # botón de un aviso viejo: no pisar lo confirmado
+            if u.callback_id:
+                _confirmar(tg, u.callback_id, "Ya estaba clasificado")
+            return
         tipos = {t.id: t for t in repo.tipos(db)}
         tipo = tipos[accion.tipo_id]
         nombre = repo.clasificar_tema(db, accion.tema_id, tipo, ahora)

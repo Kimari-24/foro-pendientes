@@ -24,4 +24,5 @@ def test_clave_de_enlace_coincide_con_la_del_feed() -> None:
     assert foro_de_enlace([HPH, ESG], base + "/") == HPH
     assert clave_de_enlace(HPH, base + "/") == base
     assert clave_de_enlace(HPH, base + "/msg336552/#msg336552") == base
+    assert clave_de_enlace(HPH, base + "/20/") == base
     assert clave_de_enlace(ESG, "https://eternalspiritgods.foroactivo.com/t3019p10-x#1") == "3019"

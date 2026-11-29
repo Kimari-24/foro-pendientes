@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import calendar
+import html
 import time
 from datetime import UTC, datetime
 from typing import Any
@@ -36,7 +37,8 @@ def texto(entrada: Any, campo: str) -> str:
     valor = entrada.get(campo)
     if not valor:
         raise FeedInvalidoError(f"Entrada sin '{campo}': {entrada.get('id')}")
-    return str(valor).strip()
+    # SMF mete entidades dentro de CDATA ("&amp;"): llegan como texto literal
+    return html.unescape(str(valor)).strip()
 
 
 def primera_categoria(entrada: Any) -> str | None:

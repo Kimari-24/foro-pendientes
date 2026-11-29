@@ -82,6 +82,12 @@ async function atenderBoton(cb: NonNullable<UpdateTelegram["callback_query"]>, m
     texto = `<b>${escapar(p.titulo as string)}</b>: hecho.`;
     revalidatePath("/");
   } else if (c) {
+    const { data: tema } = await supabaseAdmin().from("tema").select("clasificado, nombre, titulo").eq("id", Number(c[1])).maybeSingle();
+    if (tema?.clasificado) {
+      // Botón de un aviso viejo: no pisar lo que ya se confirmó (quizá con otro plazo)
+      await telegram("answerCallbackQuery", { callback_query_id: cb.id, text: "Ya estaba clasificado" });
+      return;
+    }
     const r = await aplicarClasificacion(Number(c[1]), Number(c[2]), null, { modo: "tipo", horas: null, venceEl: null });
     aviso = `Guardado: ${r.tipo}`;
     texto = `<b>${escapar(r.nombre)}</b> clasificado como ${escapar(r.tipo)}.\nSi el plazo o el nombre son otros, cámbialos en Por clasificar.`;
@@ -128,7 +134,7 @@ async function atenderMensaje(msg: Mensaje): Promise<void> {
     revalidatePath("/");
     await telegram("sendMessage", {
       chat_id: msg.chat.id,
-      text: `Anotado «${r.titulo}». ${r.venceEn ? `Vence el ${fechaLegible(r.venceEn)}.` : "Sin plazo."}`,
+      text: `Anotado: ${r.titulo}. ${r.venceEn ? `Vence el ${fechaLegible(r.venceEn)}.` : "Sin plazo."}`,
       reply_markup: { inline_keyboard: [[{ text: "Ya lo hice", callback_data: `h:${nuevo.id}` }]] },
     });
     return;

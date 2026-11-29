@@ -77,7 +77,7 @@ def temas_activos(db: Supabase, foro_id: int) -> dict[str, TemaSeguido]:
     filas = db.select(
         "tema",
         {
-            "select": "id,clave,tipo_id,clasificado,plazo_modo,plazo_horas,vence_el,"
+            "select": "id,clave,titulo,seccion,tipo_id,clasificado,plazo_modo,plazo_horas,vence_el,"
             "pendiente(id,creado_en,vence_en,estado,tipo_id)",
             "foro_id": f"eq.{foro_id}",
             "estado": "eq.activo",
@@ -94,6 +94,8 @@ def temas_activos(db: Supabase, foro_id: int) -> dict[str, TemaSeguido]:
             pendiente=_pendiente(abiertos[0]) if abiertos else None,
             clasificado=f["clasificado"],
             plazo=PlazoTema(f["plazo_modo"], f["plazo_horas"], _fecha(f["vence_el"])),
+            titulo=f["titulo"],
+            seccion=f["seccion"],
         )
     return temas
 
@@ -167,6 +169,8 @@ def guardar(db: Supabase, foro_id: int, plan: Plan, temas: dict[str, TemaSeguido
             for p in plan.pendientes
         ],
     )
+    for tema_id, datos in plan.datos_tema.items():
+        db.update("tema", {"id": f"eq.{tema_id}"}, datos)
     for c in plan.cierres:
         db.update(
             "pendiente",
@@ -194,7 +198,7 @@ def pendientes_para_avisos(db: Supabase) -> list[PendienteAviso]:
         "pendiente",
         {
             "select": "id,titulo,tipo_id,creado_en,vence_en,estado,tema_id,"
-            "tema(url,nombre,clasificado,foro(nombre),personaje(nombre))",
+            "tema(url,nombre,titulo,clasificado,foro(nombre),personaje(nombre))",
             "estado": f"in.{ACTIVOS}",
             "order": "creado_en",
         },
@@ -205,7 +209,7 @@ def pendientes_para_avisos(db: Supabase) -> list[PendienteAviso]:
         avisos.append(
             PendienteAviso(
                 id=f["id"],
-                titulo=tema.get("nombre") or f["titulo"],
+                titulo=tema.get("nombre") or tema.get("titulo") or f["titulo"],
                 url=tema.get("url"),
                 foro=(tema.get("foro") or {}).get("nombre", "—") if tema else "Anotado a mano",
                 personaje=(tema.get("personaje") or {}).get("nombre"),

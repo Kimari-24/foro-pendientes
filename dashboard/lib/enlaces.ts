@@ -26,7 +26,9 @@ export function claveDeEnlace(foro: ForoBasico, url: string): string | null {
   const clasico = /[?&;]topic=(\d+)/.exec(url);
   if (clasico) return clasico[1];
   const u = new URL(url);
-  const ruta = u.pathname.includes("/msg") ? u.pathname.split("/msg")[0] : u.pathname;
+  let ruta = u.pathname.includes("/msg") ? u.pathname.split("/msg")[0] : u.pathname;
+  // Enlaces a otra página del tema o a lo nuevo: /tema/20/, /tema/new/
+  ruta = ruta.replace(/\/+$/, "").replace(/\/(\d+|new)$/i, "");
   const clave = `${u.protocol}//${u.host}${ruta}`.replace(/\/+$/, "");
   // Un tema de SMF con URL amigable vive en /foro/<sección>/<tema>
   return ruta.split("/").filter(Boolean).length >= 3 ? clave : null;

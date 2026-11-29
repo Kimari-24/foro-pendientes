@@ -28,7 +28,7 @@ export function Formulario({ tema, tipos, tipoSugerido, motivo, nombre, detectad
   const id = `t${tema.id}`;
 
   const MODOS: { valor: PlazoModo; texto: string }[] = [
-    { valor: "tipo", texto: `Del tipo (${describirPlazoTipo(tipo)})` },
+    { valor: "tipo", texto: tipo ? `Del tipo (${describirPlazoTipo(tipo)})` : "Del tipo" },
     { valor: "horas", texto: "Horas" },
     { valor: "fecha", texto: "Fecha de cierre" },
     { valor: "fin_de_mes", texto: "Fin de mes" },

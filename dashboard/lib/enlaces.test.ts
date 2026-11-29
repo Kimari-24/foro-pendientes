@@ -17,6 +17,8 @@ describe("enlaces", () => {
     expect(claveDeEnlace(HPH, TEMA + "/")).toBe(TEMA);
     expect(claveDeEnlace(HPH, TEMA + "/msg336552/#msg336552")).toBe(TEMA);
     expect(claveDeEnlace(HPH, "https://harrypotterhead.com/foro/index.php?topic=812.0")).toBe("812");
+    expect(claveDeEnlace(HPH, TEMA + "/20/")).toBe(TEMA);
+    expect(claveDeEnlace(HPH, TEMA + "/new/#new")).toBe(TEMA);
     expect(claveDeEnlace(HPH, "https://harrypotterhead.com/foro/")).toBeNull();
     expect(claveDeEnlace(ESG, "https://eternalspiritgods.foroactivo.com/t3019p10-no-quiero#30309")).toBe("3019");
     expect(claveDeEnlace(ESG, "https://eternalspiritgods.foroactivo.com/f5-asgard")).toBeNull();

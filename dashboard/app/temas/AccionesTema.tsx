@@ -21,7 +21,7 @@ export function AccionesTema({ tema, tipos }: { tema: Tema; tipos: TipoActividad
       <form
         action={archivarTema.bind(null, tema.id, !archivado)}
         onSubmit={(e) => {
-          if (!archivado && !confirm(`¿Archivar «${tema.nombre}»? Si tiene un pendiente sin responder, se descarta.`)) e.preventDefault();
+          if (!archivado && !confirm(`¿Archivar "${tema.nombre}"? Si tiene un pendiente sin responder, se descarta.`)) e.preventDefault();
         }}
       >
         <button className="btn btn--sm btn--ghost">{archivado ? "Reactivar" : "Archivar"}</button>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useEffect, useRef } from "react";
 import type { ForoBasico } from "@/lib/enlaces";
 import type { PersonajeBasico } from "@/lib/tipos";
 import { agregarTemaAMano, type Resultado } from "./acciones";
@@ -8,14 +8,18 @@ import { agregarTemaAMano, type Resultado } from "./acciones";
 /** Para temas donde ya te tocaba responder antes de que el programa los siguiera. */
 export function AgregarTema({ foros, personajes }: { foros: ForoBasico[]; personajes: PersonajeBasico[] }) {
   const [estado, enviar, enviando] = useActionState<Resultado | null, FormData>(agregarTemaAMano, null);
+  const formulario = useRef<HTMLFormElement>(null);
+  useEffect(() => {
+    if (estado?.ok) formulario.current?.reset();
+  }, [estado]);
 
   return (
     <details className="card">
-      <summary className="cursor-pointer font-semibold">Agregar un tema a mano</summary>
+      <summary className="cursor-pointer list-none font-semibold [&::-webkit-details-marker]:hidden">Agregar un tema a mano</summary>
       <p className="mt-2 text-sm text-text-muted">
         Para un tema donde ya te toca responder y el programa todavía no sigue. Queda abajo, con el pendiente abierto desde ahora.
       </p>
-      <form action={enviar} className="mt-4 grid gap-4 md:grid-cols-[1fr_14rem_auto] md:items-end">
+      <form ref={formulario} action={enviar} className="mt-4 grid gap-4 md:grid-cols-[1fr_14rem_auto] md:items-end">
         <label className="block">
           <span className="mb-1 block text-xs text-text-muted">Enlace del tema</span>
           <input name="enlace" type="url" required placeholder="https://harrypotterhead.com/foro/…" className="input" />

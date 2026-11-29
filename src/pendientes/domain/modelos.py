@@ -84,6 +84,8 @@ class TemaSeguido:
     # Mientras no lo clasifico en el dashboard, sus pendientes no tienen vencimiento.
     clasificado: bool = True
     plazo: PlazoTema = field(default_factory=PlazoTema)
+    titulo: str = ""
+    seccion: str | None = None
 
 
 @dataclass(slots=True)
@@ -132,6 +134,10 @@ class Plan:
     mensajes: list[NuevoMensaje] = field(default_factory=list)
     pendientes: list[NuevoPendiente] = field(default_factory=list)
     cierres: list[Cierre] = field(default_factory=list)
+    # tema_id -> {"titulo": ..., "seccion": ...} con lo que dice el feed (temas agregados a mano)
+    datos_tema: dict[int, dict[str, str]] = field(default_factory=dict)
 
     def vacio(self) -> bool:
-        return not (self.temas or self.mensajes or self.pendientes or self.cierres)
+        return not (
+            self.temas or self.mensajes or self.pendientes or self.cierres or self.datos_tema
+        )

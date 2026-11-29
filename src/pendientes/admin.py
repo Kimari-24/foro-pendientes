@@ -13,6 +13,7 @@
 from __future__ import annotations
 
 import argparse
+import re
 import sys
 from collections import Counter
 from datetime import UTC, datetime
@@ -105,7 +106,8 @@ def clave_de_enlace(foro: Foro, url: str) -> str:
         return smf.clave_tema(url)
     except FeedInvalidoError:  # enlace al tema, no a un mensaje
         partes = urlsplit(url)
-        return f"{partes.scheme}://{partes.netloc}{partes.path}".rstrip("/")
+        ruta = re.sub(r"/(\d+|new)$", "", partes.path.rstrip("/"), flags=re.IGNORECASE)
+        return f"{partes.scheme}://{partes.netloc}{ruta}"
 
 
 def cmd_seguir(db: Supabase, url: str, personaje_txt: str, con_pendiente: bool) -> None:
@@ -145,7 +147,7 @@ def cmd_seguir(db: Supabase, url: str, personaje_txt: str, con_pendiente: bool) 
             devolver="id",
         )
         tema_id = creado[0]["id"]
-        print(f"Siguiendo «{titulo}» con {personaje.nombre}.")
+        print(f'Siguiendo "{titulo}" con {personaje.nombre}.')
 
     if con_pendiente:
         abiertos = db.select(

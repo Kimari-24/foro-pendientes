@@ -41,6 +41,11 @@ class TestSMF:
         assert m.seccion == "Gran Bretaña"
         assert m.publicado_en == datetime(2026, 11, 28, 22, 16, 45, tzinfo=UTC)
 
+    def test_titulo_sin_entidades_html(self, mensajes: list[Mensaje]) -> None:
+        assert mensajes[0].tema_titulo == (
+            "El recuerdo de lo que fuimos | Allison C. McFill & Khanthus Idriswenjellu"
+        )
+
     def test_guids_unicos(self, mensajes: list[Mensaje]) -> None:
         assert len({m.guid for m in mensajes}) == len(mensajes)
 

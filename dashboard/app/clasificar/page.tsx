@@ -45,8 +45,15 @@ async function Bandeja() {
     <div className="space-y-4">
       {agregar}
       <p className="text-sm text-text-muted">
-        <span className="lcd text-text">{pendientes.length}</span> {pendientes.length === 1 ? "tema nuevo" : "temas nuevos"}. Mientras no los
-        confirmes, sus pendientes no tienen vencimiento.
+        {pendientes.length === 1 ? (
+          <>
+            <span className="lcd text-text">1</span> tema nuevo. Mientras no lo confirmes, su pendiente no tiene vencimiento.
+          </>
+        ) : (
+          <>
+            <span className="lcd text-text">{pendientes.length}</span> temas nuevos. Mientras no los confirmes, sus pendientes no tienen vencimiento.
+          </>
+        )}
       </p>
       {pendientes.map((t) => {
         const s = sugerirTipo(t, tipos, historial);
