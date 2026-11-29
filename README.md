@@ -35,6 +35,10 @@ uv run --env-file .env python -m pendientes.admin secciones                     
 uv run --env-file .env python -m pendientes.admin asignar "Club de duelos" Duelo
 ```
 
+**Dónde corre cada foro.** Harrypotterhead está detrás de Cloudflare y bloquea las IP de GitHub (403), así que:
+- GitHub Actions lee los demás foros (`--omitir harrypotterhead`) y actualiza los estados.
+- La PC de casa lee Harrypotterhead cada 30 min con el Programador de tareas (`\foro-pendientes\Recolector Harrypotterhead`), que lanza `scripts/recolector-pc.vbs` (sin ventana) → `scripts/recolector-pc.cmd`. El registro queda en `logs/recolector.log`. Solo corre con la PC encendida; al encenderla se pone al día (los plazos cuentan desde la fecha del mensaje).
+
 Un tema se empieza a seguir cuando uno de tus personajes publica en él. En Foroactivo el feed solo muestra el último mensaje de cada tema: un tema donde ya te respondieron antes de registrar al personaje se detecta cuando vuelvas a publicar.
 
 ## Dashboard

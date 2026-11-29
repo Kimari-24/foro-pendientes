@@ -62,14 +62,32 @@ def actualizar_vencidos(db: Supabase, ahora: datetime, *, seco: bool) -> str:
     return f"Estados: {atrasados} pasan a atrasado, {len(cambios) - atrasados} a dormido"
 
 
+def filtrar(foros: list[Foro], *, solo: str = "", omitir: str = "") -> list[Foro]:
+    """Filtra por comienzo del nombre. Harrypotterhead bloquea a GitHub (Cloudflare),
+    así que en Actions se omite y lo lee la PC de casa."""
+
+    def lista(texto: str) -> list[str]:
+        return [t.strip().casefold() for t in texto.split(",") if t.strip()]
+
+    def coincide(foro: Foro, prefijos: list[str]) -> bool:
+        return any(foro.nombre.casefold().startswith(p) for p in prefijos)
+
+    incluir, excluir = lista(solo), lista(omitir)
+    return [f for f in foros if (not incluir or coincide(f, incluir)) and not coincide(f, excluir)]
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--seco", action="store_true", help="calcula todo pero no guarda nada")
+    parser.add_argument(
+        "--solo", default="", help="solo estos foros (comienzo del nombre, separados por comas)"
+    )
+    parser.add_argument("--omitir", default="", help="omite estos foros (igual que --solo)")
     args = parser.parse_args(argv)
 
     db = Supabase.desde_entorno()
     fallos = 0
-    for foro in repo.foros(db):
+    for foro in filtrar(repo.foros(db), solo=args.solo, omitir=args.omitir):
         try:
             print(procesar_foro(db, foro, seco=args.seco))
         except Exception as e:  # un foro caído no detiene al otro
