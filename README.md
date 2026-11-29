@@ -79,6 +79,7 @@ Ejecutar en orden en el SQL Editor de Supabase:
 8. `0008_archivar.sql` — estado "descartado" para pendientes de temas archivados
 9. `0009_tipo_mt.sql` — tipo MT (cierre a fin de mes)
 10. `0010_inicio_tema.sql` — fecha de inicio del tema: "fin de mes" es el del mes en que empezó
+11. `0011_foro_revisado.sql` — hora de la última lectura de cada foro (se ve en Pendientes)
 
 En GitHub (Settings → Secrets → Actions): `SUPABASE_URL` y `SUPABASE_SECRET_KEY`.
 

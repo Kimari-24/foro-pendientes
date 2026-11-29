@@ -24,6 +24,7 @@ export function datosDemo(ahora: Date = new Date()): Datos {
     cerradoTras?: number,
   ): Pendiente => ({
     id: ++id,
+    temaId: id,
     titulo,
     url: null,
     foro,
@@ -93,6 +94,10 @@ export function datosDemo(ahora: Date = new Date()): Datos {
     venceEl: null,
     detectadoEn: x.creadoEn,
   }));
+  // Temas donde lo último fue mi respuesta (sección "Ya respondiste")
+  for (const x of pendientes.filter((y) => y.titulo === "Duelo 2" || y.titulo === "Escena 1")) {
+    temas.push({ ...temas[0], id: x.id, titulo: x.titulo, nombre: x.titulo, foro: x.foro, personaje: x.personaje, tipo: x.tipo, detectadoEn: x.creadoEn });
+  }
   temas.push({ ...temas[8], id: 99, titulo: "Prólogo: la llegada", nombre: "Prólogo: la llegada", foro: ESG, seccion: "Fichas", personaje: "Kael", tipoId: 9, tipo: "Social", estado: "archivado", clasificado: true });
 
   const respuestas = ["si", "si", "atrasado", "si", "si", "si", "no", "si", "si", "si", "si", "si", "si"] as const;
@@ -103,7 +108,7 @@ export function datosDemo(ahora: Date = new Date()): Datos {
   }));
 
   const foros = [
-    { id: 1, nombre: HPH, tipo: "smf" as const, urlFeed: "https://harrypotterhead.com/foro/index.php?action=.xml;type=atom;limit=255" },
+    { id: 1, nombre: HPH, tipo: "smf" as const, urlFeed: "https://harrypotterhead.com/foro/index.php?action=.xml;type=atom;limit=255", revisadoEn: iso(-0.2) },
     { id: 2, nombre: ESG, tipo: "foroactivo" as const, urlFeed: "https://eternalspiritgods.foroactivo.com/rss" },
   ];
   const personajes = [

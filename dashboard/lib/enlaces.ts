@@ -5,6 +5,8 @@ export interface ForoBasico {
   nombre: string;
   tipo: "smf" | "foroactivo";
   urlFeed: string;
+  /** Última vez que el recolector leyó el foro. */
+  revisadoEn?: string | null;
 }
 
 const host = (url: string): string => new URL(url).host.toLowerCase();

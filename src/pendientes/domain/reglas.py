@@ -9,7 +9,7 @@
 from __future__ import annotations
 
 from collections.abc import Iterable, Mapping
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import UTC, datetime, timedelta
 
 from pendientes.domain.modelos import (
@@ -23,6 +23,7 @@ from pendientes.domain.modelos import (
     Personaje,
     Plan,
     PlazoTema,
+    Reancla,
     TemaSeguido,
     TipoActividad,
 )
@@ -206,7 +207,9 @@ def planificar(
             )
         )
 
-        if mio is not None:
+        if _es_anterior_al_alta(estado, m):
+            _corregir_alta(estado, m, mio is not None, plan)
+        elif mio is not None:
             _cerrar(estado, m.publicado_en, plan)
         elif estado.abierto is None:
             nuevo = NuevoPendiente(
@@ -224,11 +227,34 @@ def planificar(
     return plan
 
 
+def _es_anterior_al_alta(estado: _EstadoTema, m: Mensaje) -> bool:
+    """El pendiente guardado es más nuevo que este mensaje: se abrió a mano al agregar el tema."""
+    abierto = estado.abierto
+    return isinstance(abierto, PendienteActivo) and m.publicado_en < abierto.creado_en
+
+
+def _corregir_alta(estado: _EstadoTema, m: Mensaje, es_mio: bool, plan: Plan) -> None:
+    """El feed dice quién escribió antes de que agregaras el tema; eso manda sobre la hora del alta.
+
+    - Mensaje ajeno: el pendiente cuenta desde ese mensaje (así la métrica de respuesta es real).
+    - Mensaje mío sin ajeno antes: ya habías respondido, el pendiente sobraba y se descarta.
+    """
+    abierto = estado.abierto
+    assert isinstance(abierto, PendienteActivo)
+    if es_mio:
+        plan.cierres.append(Cierre(abierto.id, m.publicado_en, "descartado"))
+        estado.abierto = None
+        return
+    vence = vencimiento_tema(
+        estado.clasificado, estado.plazo, estado.tipo, m.publicado_en, estado.inicio
+    )
+    plan.reanclas.append(Reancla(abierto.id, m.publicado_en, vence))
+    estado.abierto = replace(abierto, creado_en=m.publicado_en, vence_en=vence)
+
+
 def _cerrar(estado: _EstadoTema, cuando: datetime, plan: Plan) -> None:
     abierto = estado.abierto
-    # Un mensaje mío anterior al pendiente no lo cierra (pasa al agregar un tema a mano:
-    # el feed trae mensajes viejos de ese tema).
-    if abierto is None or cuando < abierto.creado_en:
+    if abierto is None:
         return
     final = estado_al_cerrar(abierto.vence_en, cuando)
     if isinstance(abierto, NuevoPendiente):

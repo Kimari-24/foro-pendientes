@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { usuarioActual } from "@/lib/auth";
 import { obtenerDatos } from "@/lib/datos";
+import { mesLocal } from "@/lib/fechas";
 import { diaLegible, duracion, mesLegible } from "@/lib/formato";
 import { aTiempo, rachaCheckin, respuestaPorPersonaje, respuestaPromedio, ultimosDias, vencidosPorMes } from "@/lib/metricas";
 import type { RespuestaCheckin } from "@/lib/tipos";
@@ -41,6 +42,7 @@ async function Tablero() {
   const maxPromedio = Math.max(0, ...personajes.map((p) => p.promedioHoras));
   const maxMes = Math.max(0, ...meses.map((m) => m.cantidad));
   const diasSi = dias.filter((d) => d.respuesta === "si").length;
+  const vencidosMes = meses.find((m) => m.mes === mesLocal(ahora))?.cantidad ?? 0;
 
   return (
     <div className="space-y-8">
@@ -65,7 +67,7 @@ async function Tablero() {
           </div>
           <div className="flex flex-wrap gap-x-6 gap-y-1 text-sm">
             <Dato titulo="Respondidos" valor={respondidos} />
-            <Dato titulo="Vencidos este mes" valor={meses.at(-1)?.cantidad ?? 0} tono={meses.at(-1)?.cantidad ? "text-warning" : ""} />
+            <Dato titulo="Vencidos este mes" valor={vencidosMes} tono={vencidosMes ? "text-warning" : ""} />
             <Dato titulo="Racha check-in" valor={`${racha} d`} />
           </div>
         </div>
@@ -108,6 +110,9 @@ async function Tablero() {
       <div className="grid gap-8 md:grid-cols-2">
         <section className="space-y-3">
           <h2 className="text-base font-semibold">Vencidos por mes</h2>
+          {meses.length === 0 ? (
+            <p className="text-sm text-text-muted">Ningún plazo vencido en los últimos 6 meses.</p>
+          ) : (
           <div className="well overflow-x-auto">
             <table className="tabla tabla--compacta">
               <thead>
@@ -130,6 +135,7 @@ async function Tablero() {
               </tbody>
             </table>
           </div>
+          )}
         </section>
 
         <section className="space-y-3">

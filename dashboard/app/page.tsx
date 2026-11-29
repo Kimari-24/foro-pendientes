@@ -4,7 +4,7 @@ import { Suspense } from "react";
 import { usuarioActual } from "@/lib/auth";
 import { obtenerDatos } from "@/lib/datos";
 import { relativo } from "@/lib/formato";
-import { aTiempo, porResponder, rachaCheckin, resumen, venceEnMenosDe } from "@/lib/metricas";
+import { aTiempo, porResponder, rachaCheckin, resumen, venceEnMenosDe, yaRespondidos } from "@/lib/metricas";
 import type { Pendiente } from "@/lib/tipos";
 import { Dato } from "./_componentes/Dato";
 import { EsqueletoTablero } from "./_componentes/Esqueleto";
@@ -30,16 +30,29 @@ const DIAS_30 = 30 * 86_400_000;
 async function Tablero() {
   const usuario = await usuarioActual();
   if (!usuario) redirect("/login");
-  const { pendientes, checkins, temas } = await obtenerDatos();
+  const { pendientes, checkins, temas, foros } = await obtenerDatos();
   const porClasificar = temas.filter((t) => t.estado === "activo" && !t.clasificado).length;
   const ahora = new Date();
   const r = resumen(pendientes, ahora);
   const mes = aTiempo(pendientes, new Date(ahora.getTime() - DIAS_30));
   const racha = rachaCheckin(checkins, ahora);
   const lista = porResponder(pendientes);
+  const respondidos = yaRespondidos(pendientes, new Set(temas.filter((t) => t.estado === "activo").map((t) => t.id)));
+  const revisados = foros.filter((f) => f.revisadoEn);
 
   return (
     <div className="space-y-8">
+      {revisados.length > 0 && (
+        <p className="text-sm text-text-muted">
+          {revisados.map((f, i) => (
+            <span key={f.id}>
+              {i > 0 && " · "}
+              {f.nombre} revisado <span className="lcd text-text">{relativo(f.revisadoEn as string, ahora)}</span>
+            </span>
+          ))}
+          . Lo que publiques aparece en la siguiente revisión, cada 30 min con la PC encendida.
+        </p>
+      )}
       {porClasificar > 0 && (
         <p className="nota nota--aviso flex flex-wrap items-center justify-between gap-2">
           <span>
@@ -147,6 +160,42 @@ async function Tablero() {
           </div>
         )}
       </section>
+
+      {respondidos.length > 0 && (
+        <section className="space-y-3">
+          <h2 className="text-base font-semibold">Ya respondiste</h2>
+          <div className="well overflow-x-auto">
+            <table className="tabla tabla--compacta">
+              <thead>
+                <tr>
+                  <th className="text-left">Tema</th>
+                  <th className="hidden text-left sm:table-cell">Personaje</th>
+                  <th className="text-right">Respondiste</th>
+                  <th className="text-left">Estado</th>
+                </tr>
+              </thead>
+              <tbody>
+                {respondidos.map((p) => (
+                  <tr key={p.id}>
+                    <td className="max-w-80">
+                      {p.url ? (
+                        <a href={p.url} target="_blank" rel="noreferrer" className="block truncate text-text hover:underline">
+                          {p.titulo}
+                        </a>
+                      ) : (
+                        <span className="block truncate text-text">{p.titulo}</span>
+                      )}
+                    </td>
+                    <td className="hidden whitespace-nowrap sm:table-cell">{p.personaje ?? "—"}</td>
+                    <td className="lcd whitespace-nowrap text-right">{relativo(p.cerradoEn as string, ahora)}</td>
+                    <td>{p.estado === "cerrado_tarde" ? <span className="tag tag--aviso">Respondido tarde</span> : <span className="tag tag--ok">Respondido</span>}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      )}
     </div>
   );
 }

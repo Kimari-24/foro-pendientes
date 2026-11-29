@@ -38,6 +38,10 @@ def foros(db: Supabase) -> list[Foro]:
     ]
 
 
+def marcar_revisado(db: Supabase, foro_id: int, cuando: datetime) -> None:
+    db.update("foro", {"id": f"eq.{foro_id}"}, {"revisado_en": _iso(cuando)})
+
+
 def personajes(db: Supabase, foro_id: int) -> list[Personaje]:
     filas = db.select(
         "personaje", {"select": "id,nombre,perfil_id", "foro_id": f"eq.{foro_id}", "order": "id"}
@@ -174,6 +178,12 @@ def guardar(db: Supabase, foro_id: int, plan: Plan, temas: dict[str, TemaSeguido
     )
     for tema_id, datos in plan.datos_tema.items():
         db.update("tema", {"id": f"eq.{tema_id}"}, datos)
+    for r in plan.reanclas:
+        db.update(
+            "pendiente",
+            {"id": f"eq.{r.pendiente_id}"},
+            {"creado_en": _iso(r.creado_en), "vence_en": _iso(r.vence_en) if r.vence_en else None},
+        )
     for c in plan.cierres:
         db.update(
             "pendiente",

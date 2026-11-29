@@ -9,6 +9,7 @@ interface Nombre {
 }
 interface FilaPendiente {
   id: number;
+  tema_id: number | null;
   titulo: string;
   creado_en: string;
   vence_en: string | null;
@@ -56,7 +57,7 @@ export async function obtenerDatos(): Promise<Datos> {
     sb
       .from("pendiente")
       .select(
-        "id, titulo, creado_en, vence_en, cerrado_en, estado, tipo_actividad(nombre), tema(url, nombre, titulo, clasificado, foro(nombre), personaje(nombre))",
+        "id, tema_id, titulo, creado_en, vence_en, cerrado_en, estado, tipo_actividad(nombre), tema(url, nombre, titulo, clasificado, foro(nombre), personaje(nombre))",
       )
       .order("creado_en", { ascending: false })
       .limit(2000),
@@ -70,7 +71,7 @@ export async function obtenerDatos(): Promise<Datos> {
       .limit(1, { referencedTable: "mensaje" }),
     sb.from("checkin").select("fecha, respuesta, nota").order("fecha", { ascending: false }).limit(400),
     sb.from("tipo_actividad").select("id, nombre, plazo_horas, plazo_fin_de_mes, secciones").order("id"),
-    sb.from("foro").select("id, nombre, tipo, url_feed").order("id"),
+    sb.from("foro").select("*").order("id"), // "*": revisado_en llega con la migración 0011
     sb.from("personaje").select("id, nombre, foro_id").order("nombre"),
   ]);
   for (const r of [pendientes, temas, checkins, tipos, foros, personajes]) if (r.error) throw new Error(r.error.message);
@@ -80,11 +81,12 @@ export async function obtenerDatos(): Promise<Datos> {
     temas: (temas.data as unknown as FilaTema[]).map(aTema),
     checkins: checkins.data as FilaCheckin[] as Checkin[],
     tipos: (tipos.data as FilaTipo[]).map(aTipo),
-    foros: (foros.data as { id: number; nombre: string; tipo: "smf" | "foroactivo"; url_feed: string }[]).map((f) => ({
+    foros: (foros.data as { id: number; nombre: string; tipo: "smf" | "foroactivo"; url_feed: string; revisado_en?: string | null }[]).map((f) => ({
       id: f.id,
       nombre: f.nombre,
       tipo: f.tipo,
       urlFeed: f.url_feed,
+      revisadoEn: f.revisado_en ?? null,
     })),
     personajes: (personajes.data as { id: number; nombre: string; foro_id: number }[]).map((p) => ({ id: p.id, nombre: p.nombre, foroId: p.foro_id })),
   };
@@ -93,6 +95,7 @@ export async function obtenerDatos(): Promise<Datos> {
 function aPendiente(f: FilaPendiente): Pendiente {
   return {
     id: f.id,
+    temaId: f.tema_id,
     titulo: f.tema?.nombre || f.tema?.titulo || f.titulo,
     url: f.tema?.url ?? null,
     foro: f.tema ? (f.tema.foro?.nombre ?? "—") : "Anotado a mano",

@@ -5,6 +5,7 @@ export type PlazoModo = "tipo" | "horas" | "fecha" | "fin_de_mes" | "sin_plazo";
 
 export interface Pendiente {
   id: number;
+  temaId: number | null;
   titulo: string;
   url: string | null;
   foro: string;

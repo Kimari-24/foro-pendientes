@@ -128,6 +128,15 @@ class Cierre:
     estado: EstadoPendiente
 
 
+@dataclass(frozen=True, slots=True)
+class Reancla:
+    """Pendiente abierto a mano que pasa a contar desde el mensaje ajeno real del feed."""
+
+    pendiente_id: int
+    creado_en: datetime
+    vence_en: datetime | None
+
+
 @dataclass(slots=True)
 class Plan:
     """Cambios que deja una lectura del feed, listos para guardar."""
@@ -136,10 +145,16 @@ class Plan:
     mensajes: list[NuevoMensaje] = field(default_factory=list)
     pendientes: list[NuevoPendiente] = field(default_factory=list)
     cierres: list[Cierre] = field(default_factory=list)
+    reanclas: list[Reancla] = field(default_factory=list)
     # tema_id -> {"titulo": ..., "seccion": ...} con lo que dice el feed (temas agregados a mano)
     datos_tema: dict[int, dict[str, str]] = field(default_factory=dict)
 
     def vacio(self) -> bool:
         return not (
-            self.temas or self.mensajes or self.pendientes or self.cierres or self.datos_tema
+            self.temas
+            or self.mensajes
+            or self.pendientes
+            or self.cierres
+            or self.reanclas
+            or self.datos_tema
         )

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { diaLocal } from "./fechas";
 import { relativo } from "./formato";
-import { aTiempo, porResponder, rachaCheckin, respuestaPorPersonaje, resumen, ultimosDias, vencidosPorMes } from "./metricas";
+import { aTiempo, porResponder, rachaCheckin, respuestaPorPersonaje, resumen, ultimosDias, vencidosPorMes, yaRespondidos } from "./metricas";
 import type { Checkin, Pendiente } from "./tipos";
 
 const AHORA = new Date("2026-11-28T23:00:00Z"); // 5 p. m. en CDMX
@@ -10,6 +10,7 @@ const h = (horas: number): string => new Date(AHORA.getTime() + horas * 3_600_00
 function p(parcial: Partial<Pendiente>): Pendiente {
   return {
     id: Math.random(),
+    temaId: null,
     titulo: "t",
     url: null,
     foro: "F",
@@ -64,7 +65,7 @@ describe("aTiempo", () => {
 });
 
 describe("vencidosPorMes", () => {
-  it("agrupa por mes de vencimiento en hora de CDMX, con meses vacíos", () => {
+  it("agrupa por mes de vencimiento en hora de CDMX, sin meses vacíos", () => {
     const meses = vencidosPorMes(
       [
         p({ estado: "cerrado_tarde", venceEn: "2026-11-01T03:00:00Z" }), // 31 oct 10 p. m. en CDMX
@@ -75,10 +76,26 @@ describe("vencidosPorMes", () => {
       3,
     );
     expect(meses).toEqual([
-      { mes: "2026-09", cantidad: 0 },
       { mes: "2026-10", cantidad: 1 },
       { mes: "2026-11", cantidad: 1 },
     ]);
+  });
+});
+
+describe("yaRespondidos", () => {
+  it("temas activos donde lo último fue mi respuesta", () => {
+    const r = yaRespondidos(
+      [
+        p({ id: 1, temaId: 1, estado: "cerrado_a_tiempo", creadoEn: h(-30), cerradoEn: h(-2) }),
+        p({ id: 2, temaId: 2, estado: "cerrado_a_tiempo", creadoEn: h(-30), cerradoEn: h(-20) }),
+        p({ id: 3, temaId: 2, estado: "abierto", creadoEn: h(-5) }), // me volvieron a escribir
+        p({ id: 4, temaId: 3, estado: "cerrado_tarde", creadoEn: h(-30), cerradoEn: h(-1) }), // archivado
+        p({ id: 5, temaId: 4, estado: "descartado", creadoEn: h(-30), cerradoEn: h(-1) }),
+        p({ id: 6, temaId: 5, estado: "cerrado_tarde", creadoEn: h(-30), cerradoEn: h(-1) }),
+      ],
+      new Set([1, 2, 4, 5]),
+    );
+    expect(r.map((x) => x.id)).toEqual([6, 1]);
   });
 });
 

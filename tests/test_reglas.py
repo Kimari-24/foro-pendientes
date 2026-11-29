@@ -151,12 +151,42 @@ class TestPlanificar:
         plan = planificar([mio("1", 0), msg("2", 1)], [YO], TIPOS, {}, set(), {"t1"})
         assert plan.vacio()
 
-    def test_mensaje_mio_anterior_no_cierra_el_pendiente(self) -> None:
-        # tema agregado a mano: pendiente abierto "ahora" y el feed trae mensajes viejos
-        abierto = PendienteActivo(id=7, creado_en=T0, vence_en=None, estado="abierto")
-        temas = {"t1": TemaSeguido(id=1, clave="t1", tipo_id=None, pendiente=abierto)}
-        plan = planificar([mio("1", -5), msg("2", -3)], [YO], TIPOS, temas, set())
-        assert plan.cierres == [] and plan.pendientes == []
+    # Tema agregado a mano: pendiente abierto a la hora del alta (T0) y el feed trae lo de antes.
+    ALTA: ClassVar = {
+        "t1": TemaSeguido(
+            id=1,
+            clave="t1",
+            tipo_id=None,
+            pendiente=PendienteActivo(id=7, creado_en=T0, vence_en=None, estado="abierto"),
+        )
+    }
+
+    def test_alta_a_mano_cuenta_desde_el_mensaje_ajeno_real(self) -> None:
+        mensajes = [msg("1", -30), msg("2", -20), mio("3", 1)]
+        plan = planificar(mensajes, [YO], TIPOS, self.ALTA, set())
+        assert [(r.pendiente_id, r.creado_en) for r in plan.reanclas] == [
+            (7, T0 - timedelta(hours=30))
+        ]
+        assert [(c.pendiente_id, c.cerrado_en, c.estado) for c in plan.cierres] == [
+            (7, T0 + timedelta(hours=1), "cerrado_a_tiempo")
+        ]
+
+    def test_alta_a_mano_con_mi_respuesta_antes_del_alta_se_cierra(self) -> None:
+        plan = planificar([msg("1", -5), mio("2", -1)], [YO], TIPOS, self.ALTA, set())
+        assert [(c.pendiente_id, c.cerrado_en) for c in plan.cierres] == [
+            (7, T0 - timedelta(hours=1))
+        ]
+        assert plan.pendientes == []
+
+    def test_alta_a_mano_cuando_ya_habia_respondido_se_descarta(self) -> None:
+        plan = planificar([mio("1", -5)], [YO], TIPOS, self.ALTA, set())
+        assert [(c.pendiente_id, c.estado) for c in plan.cierres] == [(7, "descartado")]
+        assert plan.reanclas == [] and plan.pendientes == []
+
+    def test_alta_a_mano_con_respuesta_y_luego_otro_mensaje(self) -> None:
+        plan = planificar([mio("1", -5), msg("2", -3)], [YO], TIPOS, self.ALTA, set())
+        assert [(c.pendiente_id, c.estado) for c in plan.cierres] == [(7, "descartado")]
+        assert [p.creado_en for p in plan.pendientes] == [T0 - timedelta(hours=3)]
 
     def test_toma_titulo_y_seccion_del_feed(self) -> None:
         temas = {"t1": TemaSeguido(id=1, clave="t1", tipo_id=None, titulo="tema t1 sin tildes")}

@@ -45,6 +45,22 @@ export function porResponder(pendientes: Pendiente[]): Pendiente[] {
     });
 }
 
+/**
+ * Temas activos donde lo último fue tu respuesta: el pendiente más reciente está cerrado
+ * y no hay otro abierto. El más reciente primero.
+ */
+export function yaRespondidos(pendientes: Pendiente[], temasActivos: Set<number>): Pendiente[] {
+  const ultimo = new Map<number, Pendiente>();
+  for (const p of pendientes) {
+    if (p.temaId === null || !temasActivos.has(p.temaId) || p.estado === "descartado") continue;
+    const previo = ultimo.get(p.temaId);
+    if (!previo || Date.parse(p.creadoEn) > Date.parse(previo.creadoEn)) ultimo.set(p.temaId, p);
+  }
+  return [...ultimo.values()]
+    .filter((p) => CERRADOS.has(p.estado) && p.cerradoEn)
+    .sort((a, b) => Date.parse(b.cerradoEn as string) - Date.parse(a.cerradoEn as string));
+}
+
 export interface ATiempo {
   porcentaje: number | null; // null si aún no hay ninguno con plazo resuelto
   aTiempo: number;
@@ -72,7 +88,7 @@ export interface VencidosMes {
   cantidad: number;
 }
 
-/** Vencidos (atrasados o cerrados tarde) por mes de vencimiento, los últimos `meses` meses incluido el actual. */
+/** Vencidos (atrasados o cerrados tarde) por mes de vencimiento, los últimos `meses` meses incluido el actual. Solo meses con alguno. */
 export function vencidosPorMes(pendientes: Pendiente[], ahora: Date, meses = 6): VencidosMes[] {
   const actual = mesLocal(ahora);
   const cuenta = new Map<string, number>();
@@ -82,7 +98,7 @@ export function vencidosPorMes(pendientes: Pendiente[], ahora: Date, meses = 6):
     const mes = mesLocal(new Date(p.venceEn));
     if (cuenta.has(mes)) cuenta.set(mes, (cuenta.get(mes) ?? 0) + 1);
   }
-  return [...cuenta].map(([mes, cantidad]) => ({ mes, cantidad }));
+  return [...cuenta].filter(([, cantidad]) => cantidad > 0).map(([mes, cantidad]) => ({ mes, cantidad }));
 }
 
 export interface RespuestaPersonaje {
