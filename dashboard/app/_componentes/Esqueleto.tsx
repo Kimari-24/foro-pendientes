@@ -6,7 +6,7 @@ function Bloque({ className = "" }: { className?: string }) {
 
 export function EsqueletoTablero({ filas = 5 }: { filas?: number }) {
   return (
-    <div className="space-y-8" aria-busy="true" aria-label="Cargando">
+    <div className="space-y-8" role="status" aria-busy="true" aria-label="Cargando…">
       <div className="cabecera-metricas">
         <div className="space-y-3">
           <Bloque className="h-3 w-28" />

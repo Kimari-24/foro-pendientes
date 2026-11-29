@@ -47,7 +47,7 @@ export async function clasificarTema(_previo: Resultado | null, form: FormData):
     const r = await aplicarClasificacion(temaId, tipoId, nombre, plazo, enlace);
     revalidatePath("/clasificar");
     revalidatePath("/");
-    return { ok: true, mensaje: `"${r.nombre}" clasificado como ${r.tipo}.` };
+    return { ok: true, mensaje: `“${r.nombre}” clasificado como ${r.tipo}.` };
   } catch (e) {
     return { ok: false, mensaje: e instanceof Error ? e.message : "No se pudo guardar." };
   }

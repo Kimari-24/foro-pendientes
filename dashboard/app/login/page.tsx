@@ -48,7 +48,7 @@ export default function Login() {
           <p className="text-sm text-text-muted">Inicia sesión con tu correo autorizado.</p>
           <label className="block">
             <span className="mb-1 block text-xs text-text-muted">Correo</span>
-            <input name="email" type="email" required autoComplete="email" className="input" />
+            <input name="email" type="email" required autoComplete="email" spellCheck={false} className="input" />
           </label>
           <label className="block">
             <span className="mb-1 block text-xs text-text-muted">Contraseña</span>

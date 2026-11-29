@@ -13,7 +13,7 @@ export default function PaginaClasificar() {
   return (
     <>
       <Nav />
-      <main className="mx-auto w-full max-w-5xl px-4 py-8">
+      <main id="contenido" className="mx-auto w-full max-w-5xl px-4 py-8">
         <h1 className="mb-6 text-2xl font-semibold">Por clasificar</h1>
         <Suspense fallback={<EsqueletoTablero filas={2} />}>
           <Bandeja />

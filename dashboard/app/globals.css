@@ -116,6 +116,10 @@
   --c-tag-error-bg: #ffd7d9;
 }
 
+/* la barra superior es sticky: que no tape lo que recibe el foco */
+html { scroll-padding-top: 64px; }
+a, button, summary, label, select { touch-action: manipulation; }
+
 body {
   color: var(--color-text);
   background: var(--color-bg);
@@ -128,6 +132,7 @@ body {
 h1,
 h2 {
   font-family: var(--font-display);
+  text-wrap: balance;
   line-height: 1.2;
   letter-spacing: 0;
 }
@@ -219,7 +224,7 @@ main > h1 {
   .card .input { background: var(--color-surface-strong); border-bottom-color: var(--c-field-border-strong); }
   .input--sm { min-height: 32px; padding: 0 8px; }
   .input::placeholder { color: var(--c-placeholder); }
-  .input:focus { outline-color: var(--c-focus); }
+  .input:focus-visible { outline-color: var(--c-focus); }
 
   .label-caps { font-size: 0.75rem; font-weight: 400; letter-spacing: 0.32px; text-transform: uppercase; color: var(--color-text-muted); }
 
@@ -322,6 +327,7 @@ main > h1 {
     color: var(--color-text);
     background: var(--color-bg);
     border: 1px solid var(--color-border);
+    overscroll-behavior: contain;
   }
   .dialogo::backdrop { background: rgba(0, 0, 0, 0.6); }
 
@@ -356,11 +362,15 @@ main > h1 {
 }
 
 /* Foco visible con teclado: blanco en oscuro, azul en claro (como Carbon) */
-:where(a, button):focus-visible,
+:where(a, button, summary):focus-visible,
 .btn:has(:focus-visible) {
   outline: 2px solid var(--c-focus);
   outline-offset: -2px;
 }
+
+/* enlace para saltar la barra con el teclado: solo se ve al recibir el foco */
+.saltar { position: absolute; left: 8px; top: -64px; z-index: 20; padding: 8px 16px; background: var(--color-primary); color: var(--c-on-primary); }
+.saltar:focus-visible { top: 8px; }
 
 @media (prefers-reduced-motion: reduce) {
   *,

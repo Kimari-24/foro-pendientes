@@ -33,6 +33,9 @@ function NavInterna() {
 
   return (
     <header className="barra">
+      <a href="#contenido" className="saltar">
+        Ir al contenido
+      </a>
       <nav className="mx-auto flex max-w-5xl flex-wrap items-center px-4">
         <Link href="/" className="mr-2 flex min-h-12 items-center gap-2 font-semibold sm:mr-6">
           {/* burbuja de diálogo: turnos por responder */}
@@ -40,7 +43,7 @@ function NavInterna() {
             <path d="M4 4h16v12H8l-4 4z" />
             <path d="M8 9h8M8 12h5" />
           </svg>
-          <span className="hidden sm:inline">Rol</span>
+          <span className="sr-only sm:not-sr-only">Rol</span>
         </Link>
         {ENLACES.map((e) => {
           const activo = e.href === "/" ? ruta === "/" : ruta.startsWith(e.href);

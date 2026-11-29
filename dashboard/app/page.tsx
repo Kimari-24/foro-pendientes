@@ -15,7 +15,7 @@ export default function PaginaPendientes() {
   return (
     <>
       <Nav />
-      <main className="mx-auto w-full max-w-5xl px-4 py-8">
+      <main id="contenido" className="mx-auto w-full max-w-5xl px-4 py-8">
         <h1 className="mb-6 text-2xl font-semibold">Pendientes</h1>
         <Suspense fallback={<EsqueletoTablero />}>
           <Tablero />
@@ -148,7 +148,9 @@ async function Tablero() {
                         <Estado p={p} ahora={ahora} />
                         {p.manual && (
                           <form action={marcarHecho.bind(null, p.id)}>
-                            <button className="enlace text-xs">Ya lo hice</button>
+                            <button aria-label={`Ya lo hice: ${p.titulo}`} className="enlace text-xs">
+                              Ya lo hice
+                            </button>
                           </form>
                         )}
                       </span>

@@ -17,12 +17,12 @@ export function AgregarTema({ foros, personajes }: { foros: ForoBasico[]; person
     <details className="card">
       <summary className="cursor-pointer list-none font-semibold [&::-webkit-details-marker]:hidden">Agregar un tema a mano</summary>
       <p className="mt-2 text-sm text-text-muted">
-        Para un tema donde ya te toca responder y el programa todavía no sigue. Queda abajo, con el pendiente abierto desde ahora.
+        Para un tema donde ya te toca responder y el programa todavía no sigue. Queda abajo con un pendiente abierto; en la siguiente revisión del foro se ajusta a la fecha del último mensaje que te dejaron.
       </p>
       <form ref={formulario} action={enviar} className="mt-4 grid gap-4 md:grid-cols-[1fr_14rem_auto] md:items-end">
         <label className="block">
           <span className="mb-1 block text-xs text-text-muted">Enlace del tema</span>
-          <input name="enlace" type="url" required placeholder="https://harrypotterhead.com/foro/…" className="input" />
+          <input name="enlace" type="url" required autoComplete="off" spellCheck={false} placeholder="https://harrypotterhead.com/foro/…" className="input" />
         </label>
         <label className="block">
           <span className="mb-1 block text-xs text-text-muted">Personaje</span>

@@ -14,23 +14,27 @@ export function AccionesTema({ tema, tipos }: { tema: Tema; tipos: TipoActividad
   return (
     <span className="flex justify-end gap-1">
       {!archivado && tema.clasificado && (
-        <button type="button" onClick={() => dialogo.current?.showModal()} className="btn btn--sm btn--ghost">
+        <button type="button" onClick={() => dialogo.current?.showModal()} aria-label={`Editar ${tema.nombre}`} className="btn btn--sm btn--ghost">
           Editar
         </button>
       )}
       <form
         action={archivarTema.bind(null, tema.id, !archivado)}
         onSubmit={(e) => {
-          if (!archivado && !confirm(`¿Archivar "${tema.nombre}"? Si tiene un pendiente sin responder, se descarta.`)) e.preventDefault();
+          if (!archivado && !confirm(`¿Archivar “${tema.nombre}”? Si tiene un pendiente sin responder, se descarta.`)) e.preventDefault();
         }}
       >
-        <button className="btn btn--sm btn--ghost">{archivado ? "Reactivar" : "Archivar"}</button>
+        <button aria-label={`${archivado ? "Reactivar" : "Archivar"} ${tema.nombre}`} className="btn btn--sm btn--ghost">
+          {archivado ? "Reactivar" : "Archivar"}
+        </button>
       </form>
 
       {!archivado && tema.clasificado && (
-        <dialog ref={dialogo} className="dialogo" onClick={(e) => e.target === dialogo.current && cerrar()}>
+        <dialog ref={dialogo} aria-labelledby={`editar-${tema.id}`} className="dialogo" onClick={(e) => e.target === dialogo.current && cerrar()}>
           <div className="mb-3 flex items-center justify-between gap-4">
-            <span className="font-semibold">Editar tema</span>
+            <h2 id={`editar-${tema.id}`} className="font-semibold">
+              Editar tema
+            </h2>
             <button type="button" onClick={cerrar} className="btn btn--sm btn--ghost" aria-label="Cerrar">
               ✕
             </button>

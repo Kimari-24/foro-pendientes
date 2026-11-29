@@ -66,11 +66,11 @@ export function Formulario({ tema, tipos, tipoSugerido, motivo, nombre, detectad
         </label>
         <label className="block">
           <span className="mb-1 block text-xs text-text-muted">Nombre de la dinámica</span>
-          <input name="nombre" required defaultValue={nombre} maxLength={200} className="input" />
+          <input name="nombre" required autoComplete="off" defaultValue={nombre} maxLength={200} className="input" />
         </label>
         <label className="block md:col-span-2">
           <span className="mb-1 block text-xs text-text-muted">Enlace del tema (mejor el del primer mensaje que el de una respuesta)</span>
-          <input name="enlace" type="url" required defaultValue={tema.url} className="input" />
+          <input name="enlace" type="url" required autoComplete="off" spellCheck={false} defaultValue={tema.url} className="input" />
         </label>
       </div>
 
@@ -96,7 +96,7 @@ export function Formulario({ tema, tipos, tipoSugerido, motivo, nombre, detectad
             <span className="text-sm text-text-muted">vence al terminar ese día (hora de CDMX)</span>
           </label>
         )}
-        {modo === "fin_de_mes" && <p className="mt-3 text-sm text-text-muted">Vence al terminar el mes del mensaje.</p>}
+        {modo === "fin_de_mes" && <p className="mt-3 text-sm text-text-muted">Vence al terminar el mes en que empezó el tema (hora de CDMX).</p>}
       </fieldset>
 
       <div className="flex flex-wrap items-center gap-4">
