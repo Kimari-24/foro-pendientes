@@ -15,7 +15,11 @@ const CORTA = tipo(2, "Dinámica corta", { plazoHoras: 72 });
 const MENSUAL = tipo(3, "Dinámica mensual", { plazoFinDeMes: true });
 const POCIONES = tipo(6, "Pociones", { secciones: ["Club de pociones"] });
 const MT = tipo(10, "MT", { plazoFinDeMes: true });
-const TIPOS = [DUELO, CORTA, MENSUAL, POCIONES, MT];
+const MISION = tipo(15, "Misión");
+const ANTIGUA = tipo(19, "M. Antigua");
+const CAZA = tipo(18, "Caza");
+const MOD = tipo(11, "MOD");
+const TIPOS = [DUELO, CORTA, MENSUAL, POCIONES, MT, MISION, ANTIGUA, CAZA, MOD];
 
 const T0 = new Date("2026-11-20T15:00:00Z");
 
@@ -57,6 +61,12 @@ describe("sugerencias", () => {
     expect(sugerirTipo({ titulo: "Dinámica mensual de diciembre", seccion: null }, TIPOS, []).tipoId).toBe(3);
     expect(sugerirTipo({ titulo: "Evento de invierno", seccion: null }, TIPOS, []).tipoId).toBe(2);
     expect(sugerirTipo({ titulo: "[MT] La noche de las brujas", seccion: null }, TIPOS, []).tipoId).toBe(10);
+    expect(sugerirTipo({ titulo: "Misión: el bosque prohibido", seccion: null }, TIPOS, []).tipoId).toBe(15);
+    expect(sugerirTipo({ titulo: "[M. Antigua] El círculo", seccion: null }, TIPOS, []).tipoId).toBe(19);
+    expect(sugerirTipo({ titulo: "Caza de dementores", seccion: null }, TIPOS, []).tipoId).toBe(18);
+    expect(sugerirTipo({ titulo: "[MOD] Revisión de fichas", seccion: null }, TIPOS, []).tipoId).toBe(11);
+    // "modo" no es MOD
+    expect(sugerirTipo({ titulo: "En modo invierno", seccion: null }, TIPOS, []).tipoId).toBeNull();
   });
 
   it("luego aprende de lo que elegí en la misma sección", () => {
