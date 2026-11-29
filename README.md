@@ -43,6 +43,10 @@ Un tema se empieza a seguir cuando uno de tus personajes publica en él. En Foro
 
 ## Dashboard
 
+En producción: **https://foro-pendientes.vercel.app** (Vercel, raíz `dashboard/`, se publica solo con cada push a `main`).
+
+**Telegram.** Los botones y mensajes llegan al instante por webhook a `/api/telegram` (cabecera `X-Telegram-Bot-Api-Secret-Token` = `TELEGRAM_WEBHOOK_SECRET`). Con el webhook activo, el recolector no usa `getUpdates`; solo envía avisos. El check-in de las 9 p. m. lo manda `.github/workflows/checkin.yml`.
+
 ```bash
 cd dashboard
 npm install
